@@ -10,5 +10,11 @@
     "normalized_sha256": "5e3bc427aa1c834f899b7a31e3265b83687e08e937a71806bd2f4244e1c1bfab",
     "observed_at": "2026-12-12T22:41:54+00:00",
     "review_status": "index_baseline"
+  },
+  "prestocks-openai": {
+    "url": "https://prestocks.com/openai",
+    "normalized_sha256": "ca3c849b5b8dacd35bdedc14357a5b90ae456dd3ebd98e2aaa488af5e74e824d",
+    "observed_at": "2026-12-12T23:45:40+00:00",
+    "review_status": "issuer_page_baseline"
   }
 }

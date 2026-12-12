@@ -6,6 +6,7 @@ The report contains hashes and timestamps, not document text.
 """
 import datetime as dt
 import hashlib
+import html
 import json
 from pathlib import Path
 import re
@@ -16,14 +17,21 @@ BASELINES = ROOT / "data" / "source_baselines.json"
 REPORT = ROOT / "source_check_report.json"
 
 
-def normalized_hash(body: bytes) -> str:
+def normalized_hash(body: bytes, source_id: str) -> str:
     text = body.decode("utf-8")
+    if source_id == "prestocks-openai":
+        mints = set(re.findall(r'href="https://solscan\.io/token/([1-9A-HJ-NP-Za-km-z]{32,44})"', text))
+        paragraphs = [html.unescape(re.sub(r"<[^>]+>", " ", paragraph)) for paragraph in re.findall(r"<p(?:\s[^>]*)?>(.*?)</p>", text, re.DOTALL)]
+        disclaimers = [re.sub(r"\s+", " ", paragraph).strip() for paragraph in paragraphs if paragraph.strip().startswith("PreStocks provide only economic exposure")]
+        if len(mints) != 1 or len(disclaimers) != 1:
+            raise RuntimeError("PreStocks mint link or rights disclaimer is missing or ambiguous")
+        text = f"mint={next(iter(mints))}\nrights={disclaimers[0]}"
     return hashlib.sha256(re.sub(r"\s+", " ", text).strip().encode()).hexdigest()
 
 
 def check_source(source_id: str, record: dict) -> dict:
     url = record["url"]
-    allowed = {"tessera-terms": "https://terms.tessera.pe/", "tessera-blog": "https://blog.tessera.pe/"}
+    allowed = {"tessera-terms": "https://terms.tessera.pe/", "tessera-blog": "https://blog.tessera.pe/", "prestocks-openai": "https://prestocks.com/openai"}
     if allowed.get(source_id) != url:
         raise ValueError("Source is not allowlisted")
     request = urllib.request.Request(url, headers={"User-Agent": "AssetRightsResearch/0.1", "Accept": "text/markdown,text/plain,text/html"})
@@ -33,7 +41,7 @@ def check_source(source_id: str, record: dict) -> dict:
         body = response.read(1_000_001)
     if len(body) > 1_000_000:
         raise RuntimeError("Source exceeded size limit")
-    digest = normalized_hash(body)
+    digest = normalized_hash(body, source_id)
     return {"source_id": source_id, "url": url, "expected_sha256": record["normalized_sha256"], "observed_sha256": digest, "changed": digest != record["normalized_sha256"], "checked_at": dt.datetime.now(dt.timezone.utc).isoformat(), "review_status": "pending_review" if digest != record["normalized_sha256"] else record["review_status"]}
 
 
