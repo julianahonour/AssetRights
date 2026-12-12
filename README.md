@@ -19,7 +19,7 @@ AssetRights resolves an exact Solana mint, presents reviewed issuer rights, eval
 1. **Before purchase:** search an asset, open its RightsGate assessment, inspect sources, and compare SpaceX representations.
 2. **After purchase:** enter a public Solana wallet address and inspect supported balances. No connection or signature is requested.
 3. **When terms matter:** inspect the Tessera condition trace and dated issuer event, then save an asset to a browser-local watchlist. Its terms require full issuer divestment, receipt of proceeds and an announced start before a 90-day burn/claim period. No current open window or deadline has been verified.
-4. **For developers:** request the same assessment at `GET /api/v1/assets/{mint}` and render its evidence in a purchase flow.
+4. **For developers:** request the same assessment at `GET /api/v1/assets/{mint}` and use the working RightsGate disclosure component in a purchase flow.
 
 ## Genuine example
 

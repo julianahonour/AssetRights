@@ -49,6 +49,14 @@ result.api = { status: response.status(), assetId: json.asset?.id, evidenceCount
 const events = await page.request.get(baseUrl + '/api/v1/assets/TSPXcLV76s6V2zDiZQ18kBfcbnjaE2ZzNT3ga2Pd99v/events');
 const versions = await page.request.get(baseUrl + '/api/v1/assets/TSPXcLV76s6V2zDiZQ18kBfcbnjaE2ZzNT3ga2Pd99v/versions');
 result.history = { event: (await events.json()).data?.[0]?.conditionEffect, version: (await versions.json()).data?.[0]?.state };
+const isolatedPage = await browser.newPage();
+result.crossOriginDisclosure = await isolatedPage.evaluate(async url => { try { const response = await fetch(url); const body = await response.json(); return response.ok && body.asset?.id === 'spacex-prestocks-2'; } catch { return false; } }, baseUrl + '/api/v1/assets/PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh');
+await isolatedPage.close();
+
+await page.goto(baseUrl + '/developers');
+await page.getByRole('region', { name: 'RightsGate disclosure for SpaceX PreStocks' }).waitFor({ timeout: 30000 });
+result.integrationDisclosure = await page.getByRole('region', { name: 'RightsGate disclosure for SpaceX PreStocks' }).getByText('Direct ownership:', { exact: false }).isVisible();
+result.integrationSources = await page.getByText('Inspect 3 supporting sources').isVisible();
 
 await page.goto(baseUrl + '/');
 result.marquee = await page.locator('.signal-track').evaluate(el => ({ animation: getComputedStyle(el).animationName, groups: el.children.length, widthsMatch: Math.abs(el.children[0].getBoundingClientRect().width - el.children[1].getBoundingClientRect().width) < 1 }));
@@ -59,4 +67,4 @@ result.reducedMarquee = await page.locator('.signal-track').evaluate(el => getCo
 
 await browser.close();
 console.log(JSON.stringify(result, null, 2));
-if (!result.exactMintSearch || !result.rightsGate || !result.evidenceVisible || !result.watchlistToggle || !result.watchlistPersists || !result.comparisonMarket || !result.comparisonCaveat || !result.tesseraMintVerified || result.invalidWalletRejected !== 'Invalid Solana wallet address' || result.publicWalletHoldingRows < 1 || !result.walletExposureGroups || !result.walletCoverageVisible || result.mobileWalletOverflow || result.mobileWalletRows !== result.publicWalletHoldingRows || !result.noFalseDeadline || result.latestIssuerSource !== 'https://blog.tessera.pe/posts/if-tesla-becomes-spacex' || result.api.status !== 200 || !result.api.chainSlot || result.history.event !== 'context_only' || result.history.version !== 'conditions_unresolved' || result.marquee.animation !== 'signal-scroll' || !result.marquee.widthsMatch || result.reducedMarquee !== 'none') process.exitCode = 1;
+if (!result.exactMintSearch || !result.rightsGate || !result.evidenceVisible || !result.watchlistToggle || !result.watchlistPersists || !result.comparisonMarket || !result.comparisonCaveat || !result.tesseraMintVerified || result.invalidWalletRejected !== 'Invalid Solana wallet address' || result.publicWalletHoldingRows < 1 || !result.walletExposureGroups || !result.walletCoverageVisible || result.mobileWalletOverflow || result.mobileWalletRows !== result.publicWalletHoldingRows || !result.noFalseDeadline || result.latestIssuerSource !== 'https://blog.tessera.pe/posts/if-tesla-becomes-spacex' || result.api.status !== 200 || !result.api.chainSlot || result.history.event !== 'context_only' || result.history.version !== 'conditions_unresolved' || !result.crossOriginDisclosure || !result.integrationDisclosure || !result.integrationSources || result.marquee.animation !== 'signal-scroll' || !result.marquee.widthsMatch || result.reducedMarquee !== 'none') process.exitCode = 1;

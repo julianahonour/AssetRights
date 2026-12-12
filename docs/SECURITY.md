@@ -22,6 +22,7 @@ AssetRights is a read-only intelligence service. It does not sign transactions, 
 - Public APIs expose a process-local request guard; wallet responses use `private, no-store`.
 - Source URLs are fixed in code. No API accepts arbitrary URLs for server-side fetching.
 - Browser watchlists use local storage only. No server account or notification subscription exists.
+- The exact-mint rights assessment API permits cross-origin GET requests for public, source-linked disclosure data. The wallet endpoint does not opt into cross-origin browser reads.
 - The source-monitoring workflow has read-only repository permission and stores hash metadata rather than full issuer documents.
 
 ## Open risks before production maturity
