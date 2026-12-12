@@ -150,6 +150,10 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo (https://turborepo.dev/)
 .turbo
+artifacts/
+evidence/document_versions/
+__pycache__/
+*.pyc
 
 # Nx (https://nx.dev/)
 .nx/cache

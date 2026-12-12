@@ -1,0 +1,62 @@
+{
+  "source_derived": [
+    {
+      "id": "openai-tessera-pre-ipo",
+      "mint": "oPAiAikWTaFj9RYoRFD35ccfwhnMcB3ThgBZRHSkjTZ",
+      "identity_status": "candidate_unverified_rpc",
+      "instrument": "loan participation right; no direct OpenAI equity",
+      "binding_terms_ref": "https://terms.tessera.pe/",
+      "terms_version": "2026-12-11",
+      "redemption_rule": "event_window",
+      "source_refs": ["https://www.coingecko.com/en/coins/openai-tessera-pre-ipo", "https://solscan.io/token/oPAiAikWTaFj9RYoRFD35ccfwhnMcB3ThgBZRHSkjTZ"]
+    },
+    {
+      "id": "openai-prestocks-2",
+      "mint": "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+      "identity_status": "candidate_unverified_rpc",
+      "instrument": "bearer token for economic exposure; no direct OpenAI ownership",
+      "binding_terms_ref": null,
+      "terms_version": null,
+      "source_refs": ["https://www.coingecko.com/en/coins/openai-prestocks-2", "https://prestocks.com/openai"]
+    },
+    {
+      "id": "spacex-prestocks-2",
+      "mint": "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh",
+      "identity_status": "candidate_unverified_rpc",
+      "instrument": "bearer token for economic exposure; issuer publishes conversion deadline",
+      "binding_terms_ref": null,
+      "terms_version": null,
+      "source_refs": ["https://www.coingecko.com/en/coins/spacex-prestocks-2", "https://prestocks.com/spacex"]
+    },
+    {
+      "id": "tessera-spacex-tokenized-share",
+      "mint": "TSPXcLV76s6V2zDiZQ18kBfcbnjaE2ZzNT3ga2Pd99v",
+      "identity_status": "candidate_unverified_rpc",
+      "instrument": "loan participation right; no direct SpaceX equity or vote",
+      "binding_terms_ref": "https://terms.tessera.pe/",
+      "status_ref": "https://terms.tessera.pe/",
+      "terms_version": "2026-12-11_issuer_terms_current_but_status_unconfirmed",
+      "redemption_rule": "event_window",
+      "source_refs": ["https://tessera.pe/", "https://blog.tessera.pe/posts/if-tesla-becomes-spacex"]
+    },
+    {
+      "id": "openai-republic-pre-ipo",
+      "mint": "8jo8yuaQj2t48rKKUy5V7txxVihDo1Ayb2HvuBwSisS3",
+      "identity_status": "candidate_unverified_issuer_rpc",
+      "instrument": "contingent payout note",
+      "binding_terms_ref": null,
+      "terms_version": null,
+      "source_refs": ["https://republic.com/ipo-prime", "https://www.coingecko.com/en/coins/openai-republic-pre-ipo"]
+    },
+    {
+      "id": "spacex-republic-pre-ipo",
+      "mint": "4HtfQVWujUfTmZJbtDjSjdJPmqYyri4BpnipjqsD9HLS",
+      "identity_status": "candidate_unverified_issuer_rpc",
+      "instrument": "contingent payout note",
+      "binding_terms_ref": null,
+      "terms_version": null,
+      "source_refs": ["https://republic.com/ipo-prime", "https://www.coingecko.com/en/coins/spacex-republic-pre-ipo"]
+    }
+  ],
+  "synthetic_fixtures_note": "Test fixtures are created only inside tests/test_asset_rules.py. They are not claims about an issuer."
+}

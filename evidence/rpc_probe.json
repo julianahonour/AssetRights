@@ -1,0 +1,411 @@
+{
+  "kind": "sanitized_live_rpc_probe",
+  "checked_at": "2026-12-12T11:21:30.245586+00:00",
+  "rpc_host": "api.mainnet-beta.solana.com",
+  "mints": {
+    "openai-republic-pre-ipo": {
+      "mint": "8jo8yuaQj2t48rKKUy5V7txxVihDo1Ayb2HvuBwSisS3",
+      "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "decimals": 2,
+      "supply_raw": "2908200",
+      "mint_authority": "D4zEFoFmzUBpzAcuRfXGA2X2QcZNuGQYwbDFWDRwXzN5",
+      "freeze_authority": "D4zEFoFmzUBpzAcuRfXGA2X2QcZNuGQYwbDFWDRwXzN5",
+      "extensions": [
+        {
+          "extension": "groupPointer",
+          "state": {
+            "authority": "D4zEFoFmzUBpzAcuRfXGA2X2QcZNuGQYwbDFWDRwXzN5",
+            "groupAddress": "8jo8yuaQj2t48rKKUy5V7txxVihDo1Ayb2HvuBwSisS3"
+          }
+        },
+        {
+          "extension": "groupMemberPointer",
+          "state": {
+            "authority": "D4zEFoFmzUBpzAcuRfXGA2X2QcZNuGQYwbDFWDRwXzN5",
+            "memberAddress": "8jo8yuaQj2t48rKKUy5V7txxVihDo1Ayb2HvuBwSisS3"
+          }
+        },
+        {
+          "extension": "metadataPointer",
+          "state": {
+            "authority": "D4zEFoFmzUBpzAcuRfXGA2X2QcZNuGQYwbDFWDRwXzN5",
+            "metadataAddress": "8jo8yuaQj2t48rKKUy5V7txxVihDo1Ayb2HvuBwSisS3"
+          }
+        },
+        {
+          "extension": "transferHook",
+          "state": {
+            "authority": "Dqn8ZHs96R7aQ7rh7LRgVekmabCJF1bSzYbBhre33Fxb",
+            "programId": null
+          }
+        },
+        {
+          "extension": "permanentDelegate",
+          "state": {
+            "delegate": "D4zEFoFmzUBpzAcuRfXGA2X2QcZNuGQYwbDFWDRwXzN5"
+          }
+        },
+        {
+          "extension": "tokenMetadata",
+          "state": {
+            "additionalMetadata": [],
+            "mint": "8jo8yuaQj2t48rKKUy5V7txxVihDo1Ayb2HvuBwSisS3",
+            "name": "preOPAI - Powered by Republic for the Bitget Exchange",
+            "symbol": "PREOPAI",
+            "updateAuthority": "Dqn8ZHs96R7aQ7rh7LRgVekmabCJF1bSzYbBhre33Fxb",
+            "uri": "https://arweave.net/Clk7LtwIUyBPCFWj9RgVj2x_0bPTmbYXoTPnGcGlT48"
+          }
+        }
+      ],
+      "context_slot": 480586599
+    },
+    "openai-tessera-pre-ipo": {
+      "mint": "oPAiAikWTaFj9RYoRFD35ccfwhnMcB3ThgBZRHSkjTZ",
+      "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "decimals": 9,
+      "supply_raw": "684181436690",
+      "mint_authority": "EXvTtxurWBUNNCtLojaN8ZBJFNJPZFSH3szoih9hh7YW",
+      "freeze_authority": "7n2PNcDXVDMK2m8dyV9cVPNY7p4jM4ZMHv7TzfibEt8o",
+      "extensions": [
+        {
+          "extension": "transferFeeConfig",
+          "state": {
+            "newerTransferFee": {
+              "epoch": 987,
+              "maximumFee": 18446744073709551615,
+              "transferFeeBasisPoints": 20
+            },
+            "olderTransferFee": {
+              "epoch": 987,
+              "maximumFee": 18446744073709551615,
+              "transferFeeBasisPoints": 20
+            },
+            "transferFeeConfigAuthority": "EXvTtxurWBUNNCtLojaN8ZBJFNJPZFSH3szoih9hh7YW",
+            "withdrawWithheldAuthority": "DjMKLEZe8d1nfCWQjoeoihqCU1owkxM8j2WqgFcCbzft",
+            "withheldAmount": 234081513
+          }
+        },
+        {
+          "extension": "metadataPointer",
+          "state": {
+            "authority": "EXvTtxurWBUNNCtLojaN8ZBJFNJPZFSH3szoih9hh7YW",
+            "metadataAddress": "oPAiAikWTaFj9RYoRFD35ccfwhnMcB3ThgBZRHSkjTZ"
+          }
+        },
+        {
+          "extension": "tokenMetadata",
+          "state": {
+            "additionalMetadata": [],
+            "mint": "oPAiAikWTaFj9RYoRFD35ccfwhnMcB3ThgBZRHSkjTZ",
+            "name": "T-OpenAI",
+            "symbol": "tOpenAI",
+            "updateAuthority": "EXvTtxurWBUNNCtLojaN8ZBJFNJPZFSH3szoih9hh7YW",
+            "uri": "https://cdn.tesseralab.co/tessera/t-openai.json"
+          }
+        }
+      ],
+      "context_slot": 480586602
+    },
+    "openai-prestocks-2": {
+      "mint": "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+      "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "decimals": 9,
+      "supply_raw": "1384029701982",
+      "mint_authority": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc",
+      "freeze_authority": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc",
+      "extensions": [
+        {
+          "extension": "permanentDelegate",
+          "state": {
+            "delegate": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc"
+          }
+        },
+        {
+          "extension": "defaultAccountState",
+          "state": {
+            "accountState": "initialized"
+          }
+        },
+        {
+          "extension": "transferFeeConfig",
+          "state": {
+            "newerTransferFee": {
+              "epoch": 1050,
+              "maximumFee": 18446744073709551615,
+              "transferFeeBasisPoints": 100
+            },
+            "olderTransferFee": {
+              "epoch": 1048,
+              "maximumFee": 18446744073709551615,
+              "transferFeeBasisPoints": 500
+            },
+            "transferFeeConfigAuthority": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc",
+            "withdrawWithheldAuthority": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc",
+            "withheldAmount": 31442560
+          }
+        },
+        {
+          "extension": "confidentialTransferMint",
+          "state": {
+            "auditorElgamalPubkey": null,
+            "authority": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc",
+            "autoApproveNewAccounts": false
+          }
+        },
+        {
+          "extension": "confidentialTransferFeeConfig",
+          "state": {
+            "authority": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc",
+            "harvestToMintEnabled": true,
+            "withdrawWithheldAuthorityElgamalPubkey": "YIHVbuQq0xDvW8g8vW1enaIBxIdrm7v+7EyEiMaHDmM=",
+            "withheldAmount": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+          }
+        },
+        {
+          "extension": "transferHook",
+          "state": {
+            "authority": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc",
+            "programId": null
+          }
+        },
+        {
+          "extension": "scaledUiAmountConfig",
+          "state": {
+            "authority": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc",
+            "multiplier": "1",
+            "newMultiplier": "1.4861347",
+            "newMultiplierEffectiveTimestamp": 1784305800
+          }
+        },
+        {
+          "extension": "metadataPointer",
+          "state": {
+            "authority": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc",
+            "metadataAddress": "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF"
+          }
+        },
+        {
+          "extension": "pausableConfig",
+          "state": {
+            "authority": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc",
+            "paused": false
+          }
+        },
+        {
+          "extension": "tokenMetadata",
+          "state": {
+            "additionalMetadata": [],
+            "mint": "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+            "name": "OpenAI PreStocks",
+            "symbol": "OPENAI",
+            "updateAuthority": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc",
+            "uri": "https://prestocks.com/metadata/openai.json"
+          }
+        }
+      ],
+      "context_slot": 480586604
+    },
+    "spacex-republic-pre-ipo": {
+      "mint": "4HtfQVWujUfTmZJbtDjSjdJPmqYyri4BpnipjqsD9HLS",
+      "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "decimals": 2,
+      "supply_raw": "47475000",
+      "mint_authority": "G5a1cFJXktVeG69wQyrVuKuBqVHW5NiCG6L986aN1sQQ",
+      "freeze_authority": "G5a1cFJXktVeG69wQyrVuKuBqVHW5NiCG6L986aN1sQQ",
+      "extensions": [
+        {
+          "extension": "groupPointer",
+          "state": {
+            "authority": "G5a1cFJXktVeG69wQyrVuKuBqVHW5NiCG6L986aN1sQQ",
+            "groupAddress": "4HtfQVWujUfTmZJbtDjSjdJPmqYyri4BpnipjqsD9HLS"
+          }
+        },
+        {
+          "extension": "groupMemberPointer",
+          "state": {
+            "authority": "G5a1cFJXktVeG69wQyrVuKuBqVHW5NiCG6L986aN1sQQ",
+            "memberAddress": "4HtfQVWujUfTmZJbtDjSjdJPmqYyri4BpnipjqsD9HLS"
+          }
+        },
+        {
+          "extension": "metadataPointer",
+          "state": {
+            "authority": "G5a1cFJXktVeG69wQyrVuKuBqVHW5NiCG6L986aN1sQQ",
+            "metadataAddress": "4HtfQVWujUfTmZJbtDjSjdJPmqYyri4BpnipjqsD9HLS"
+          }
+        },
+        {
+          "extension": "transferHook",
+          "state": {
+            "authority": "Dqn8ZHs96R7aQ7rh7LRgVekmabCJF1bSzYbBhre33Fxb",
+            "programId": null
+          }
+        },
+        {
+          "extension": "permanentDelegate",
+          "state": {
+            "delegate": "G5a1cFJXktVeG69wQyrVuKuBqVHW5NiCG6L986aN1sQQ"
+          }
+        },
+        {
+          "extension": "tokenMetadata",
+          "state": {
+            "additionalMetadata": [],
+            "mint": "4HtfQVWujUfTmZJbtDjSjdJPmqYyri4BpnipjqsD9HLS",
+            "name": "preSPCX - Powered by Republic for the Bitget Exchange",
+            "symbol": "PRESPCX",
+            "updateAuthority": "Dqn8ZHs96R7aQ7rh7LRgVekmabCJF1bSzYbBhre33Fxb",
+            "uri": "https://arweave.net/l_UEGgHXe-FJqSSk8wGMJrpqUycipuj_xCa_zj45Ngs"
+          }
+        }
+      ],
+      "context_slot": 480586607
+    },
+    "spacex-prestocks-2": {
+      "mint": "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh",
+      "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "decimals": 9,
+      "supply_raw": "7326412929358",
+      "mint_authority": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc",
+      "freeze_authority": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc",
+      "extensions": [
+        {
+          "extension": "permanentDelegate",
+          "state": {
+            "delegate": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc"
+          }
+        },
+        {
+          "extension": "defaultAccountState",
+          "state": {
+            "accountState": "initialized"
+          }
+        },
+        {
+          "extension": "transferFeeConfig",
+          "state": {
+            "newerTransferFee": {
+              "epoch": 1039,
+              "maximumFee": 18446744073709551615,
+              "transferFeeBasisPoints": 100
+            },
+            "olderTransferFee": {
+              "epoch": 1032,
+              "maximumFee": 18446744073709551615,
+              "transferFeeBasisPoints": 50
+            },
+            "transferFeeConfigAuthority": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc",
+            "withdrawWithheldAuthority": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc",
+            "withheldAmount": 32432
+          }
+        },
+        {
+          "extension": "confidentialTransferMint",
+          "state": {
+            "auditorElgamalPubkey": null,
+            "authority": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc",
+            "autoApproveNewAccounts": false
+          }
+        },
+        {
+          "extension": "confidentialTransferFeeConfig",
+          "state": {
+            "authority": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc",
+            "harvestToMintEnabled": true,
+            "withdrawWithheldAuthorityElgamalPubkey": "YIHVbuQq0xDvW8g8vW1enaIBxIdrm7v+7EyEiMaHDmM=",
+            "withheldAmount": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+          }
+        },
+        {
+          "extension": "transferHook",
+          "state": {
+            "authority": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc",
+            "programId": null
+          }
+        },
+        {
+          "extension": "scaledUiAmountConfig",
+          "state": {
+            "authority": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc",
+            "multiplier": "1",
+            "newMultiplier": "5",
+            "newMultiplierEffectiveTimestamp": 1781065800
+          }
+        },
+        {
+          "extension": "metadataPointer",
+          "state": {
+            "authority": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc",
+            "metadataAddress": "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh"
+          }
+        },
+        {
+          "extension": "pausableConfig",
+          "state": {
+            "authority": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc",
+            "paused": false
+          }
+        },
+        {
+          "extension": "tokenMetadata",
+          "state": {
+            "additionalMetadata": [],
+            "mint": "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh",
+            "name": "SpaceX PreStocks",
+            "symbol": "SPACEX",
+            "updateAuthority": "WV9PJN7XTmTLVwbutCLFxp8TyePee6Xq5mRq6Fti5Wc",
+            "uri": "https://prestocks.com/metadata/spacex.json"
+          }
+        }
+      ],
+      "context_slot": 480586610
+    },
+    "tessera-spacex-tokenized-share": {
+      "mint": "TSPXcLV76s6V2zDiZQ18kBfcbnjaE2ZzNT3ga2Pd99v",
+      "owner_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "decimals": 9,
+      "supply_raw": "1189967165705",
+      "mint_authority": "EXvTtxurWBUNNCtLojaN8ZBJFNJPZFSH3szoih9hh7YW",
+      "freeze_authority": "7n2PNcDXVDMK2m8dyV9cVPNY7p4jM4ZMHv7TzfibEt8o",
+      "extensions": [
+        {
+          "extension": "transferFeeConfig",
+          "state": {
+            "newerTransferFee": {
+              "epoch": 1047,
+              "maximumFee": 18446744073709551615,
+              "transferFeeBasisPoints": 0
+            },
+            "olderTransferFee": {
+              "epoch": 918,
+              "maximumFee": 18446744073709551615,
+              "transferFeeBasisPoints": 20
+            },
+            "transferFeeConfigAuthority": "EXvTtxurWBUNNCtLojaN8ZBJFNJPZFSH3szoih9hh7YW",
+            "withdrawWithheldAuthority": "BnWEwDEZFGZkDQDMs7q7UtK8dFR9VUXprhH1xnLqD2j7",
+            "withheldAmount": 1236
+          }
+        },
+        {
+          "extension": "metadataPointer",
+          "state": {
+            "authority": "EXvTtxurWBUNNCtLojaN8ZBJFNJPZFSH3szoih9hh7YW",
+            "metadataAddress": "TSPXcLV76s6V2zDiZQ18kBfcbnjaE2ZzNT3ga2Pd99v"
+          }
+        },
+        {
+          "extension": "tokenMetadata",
+          "state": {
+            "additionalMetadata": [],
+            "mint": "TSPXcLV76s6V2zDiZQ18kBfcbnjaE2ZzNT3ga2Pd99v",
+            "name": "T-SpaceX",
+            "symbol": "tSpaceX",
+            "updateAuthority": "EXvTtxurWBUNNCtLojaN8ZBJFNJPZFSH3szoih9hh7YW",
+            "uri": "https://cdn.tesseralab.co/tessera/t-spacex.json"
+          }
+        }
+      ],
+      "context_slot": 480586614
+    }
+  }
+}

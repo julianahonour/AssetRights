@@ -1,0 +1,9 @@
+# Competition and differentiation review
+
+Reviewed 12 December 2026 UTC. The official [Long Tail page](https://superteam.fun/earn/hackathon/long-tail/) lists a 1–15 December build window and Analytics, Data & Media as a track. The [track listing](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data/) requires a working tool, public repository, live app or demo, a public video up to three minutes, README setup, `.env.example`, two to four real screenshots or GIFs, sponsor integration sections and CoinGecko attribution. One project may enter one track. The listing does not expose an unambiguous submission timestamp and timezone in the page text; confirm this in the submission UI.
+
+The track evaluates usefulness, CoinGecko data doing real work, end-to-end execution, meaningful Solana use, design and a clear demonstration. Its specific lens is original and accurate insight. This is guidance, not a promise of a prize.
+
+Published competitors already cover much of RWA discovery and issuer classification: [CoinGecko issuer methodology](https://www.coingecko.com/learn/rwa-issuers-coingecko-methodology-faq), [GridFi](https://gridfi.app/), [RWA.xyz](https://app.rwa.xyz/), and [RWA Sonar](https://rwasonar.com/watch.html). AssetRights focuses on exact mint identity joined to reviewed machine-readable conditions, issuer events, public-wallet holdings, and an evidence trace. The current implementation proves the conditional assessment mechanism but does not yet operate persistent document/event monitoring.
+
+Previous Superteam/Solana projects visible in the [hackathon hub](https://superteam.fun/hackathon) include data infrastructure such as Ionic and Pine Analytics. Their public listings support a general lesson: explain the user problem and make a working integration inspectable. No unpublished judging feedback is inferred.

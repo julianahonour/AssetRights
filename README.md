@@ -1,2 +1,81 @@
 # AssetRights
-Evidence-backed investor rights and entitlement intelligence for tokenized assets, powered by CoinGecko and Solana. Understand ownership rights, monitor corporate actions, track redemption conditions and verify holder obligations.
+
+**Know what you buy. Understand what you own.**
+
+AssetRights connects supported Solana tokenized assets with issuer terms, investor rights, redemption conditions and live market context. It shows where a holder action may arise and which evidence supports the answer.
+
+![AssetRights landing page](docs/screenshots/desktop-home.png)
+
+## Why this exists
+
+The [US SEC staff's January 2026 statement](https://www.sec.gov/newsroom/speeches-statements/corp-fin-statement-tokenized-securities-012826-statement-tokenized-securities) describes tokenized security structures with different holder rights. The [Canadian Securities Administrators' November 2026 research](https://www.securities-administrators.ca/reports/tokenization-project/) notes that tokenization alone does not alter ownership rights. A token that tracks a company is not necessarily a share in that company.
+
+AssetRights resolves an exact Solana mint, presents reviewed issuer rights, evaluates explicit event conditions, checks public wallet holdings, and links each important conclusion to its source. It is an information product, not a legal adviser, trading service or redemption provider.
+
+## Current workflows
+
+1. **Before purchase:** search an asset, open its RightsGate assessment, inspect sources, and compare SpaceX representations.
+2. **After purchase:** enter a public Solana wallet address and inspect supported balances. No connection or signature is requested.
+3. **When terms matter:** inspect the Tessera condition trace. Its terms require full issuer divestment, receipt of proceeds and an announced start before a 90-day burn/claim period. No current open window or deadline has been verified.
+4. **For developers:** request the same assessment at `GET /api/v1/assets/{mint}` and render its evidence in a purchase flow.
+
+## Genuine example
+
+The issuer-hosted [SpaceX PreStocks attestation](https://prestocks.com/documents/spacex-prestocks-attestation-report.pdf) identifies Solana mint `PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh`. Its mint account was read from Solana mainnet and its CoinGecko ID matched. The [PreStocks product page](https://prestocks.com/spacex) says the token provides economic exposure without direct ownership, voting or dividends. Tessera's [binding terms, §2.2](https://terms.tessera.pe/) describe a different, conditional loan participation claim. Tessera's mint is cross-checked against CoinGecko and Solana but still awaits an issuer-controlled mint reference in the reviewed sources.
+
+In a [Tessera statement dated 25 November 2026](https://blog.tessera.pe/posts/the-gate-moved), the issuer said its underlying T-SpaceX investment was being divested and no Redemption Start Date had been announced as of 26 November. This is a historical issuer update, not proof that the issuer has received proceeds or that redemption is open now.
+
+## How CoinGecko API is used
+
+Server-side authenticated requests provide RWA and issuer discovery, exact token market context and Solana wallet balance data. CoinGecko data drives asset identity cross-checks and market context; it does not define contractual rights. The app never sends the API key to the browser. [Live validation details](docs/LIVE_VALIDATION.md) identify all successfully tested route families and the two obsolete IDs that returned 404. Market values are references, not guaranteed proceeds.
+
+## How Solana is used
+
+Read-only mainnet RPC establishes exact mint account state, token program, decimals and wallet token account balances. The public API includes a finalized slot for mint observations. Token-2022 account properties do not by themselves establish legal rights. Both SPL Token and Token-2022 wallet accounts are queried.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  CG[CoinGecko API] --> ID[Exact mint registry]
+  SOL[Solana RPC] --> ID
+  ISS[Issuer documents] --> E[Evidence and reviewed rules]
+  ID --> A[Deterministic assessment]
+  E --> A
+  SOL --> W[Wallet holdings]
+  A --> UI[RightsGate and monitor]
+  W --> UI
+  A --> API[Developer API]
+```
+
+The source-derived registry is separate from live market observations. Unknown, unverified and unavailable states remain explicit. The monitoring UI currently displays reviewed conditions; persistent document polling and notifications are not yet operational.
+
+## Run locally
+
+Requires Node.js 22 or newer and an existing CoinGecko Analyst key.
+
+```bash
+npm install
+cp .env.example .env.local
+# Put the existing key in .env.local; never commit this file.
+npm run dev
+```
+
+Environment variables:
+
+| Name | Purpose |
+| --- | --- |
+| `COINGECKO_PRO_API_KEY` | Server-side authenticated CoinGecko requests |
+| `SOLANA_RPC_URL` | Optional HTTPS mainnet RPC endpoint |
+
+Run `npm test` for deterministic engine checks and `npm run build` for the production build. `scripts/validate_api.py` and `scripts/probe_rpc.py` reproduce read-only provider checks; see [live validation](docs/LIVE_VALIDATION.md). The [API reference](docs/API.md) documents public routes. [Implementation plan](docs/IMPLEMENTATION_PLAN.md) and [checkpoint](docs/CHECKPOINT.md) record current state.
+
+## Coverage and limitations
+
+Five current CoinGecko-listed Solana representations are in the registry: PreStocks SpaceX, Tessera SpaceX, Tessera OpenAI, Republic OpenAI and PreStocks OpenAI. Only PreStocks SpaceX has an issuer-hosted mint reference reviewed so far. Rights coverage varies by issuer; unknown means evidence is insufficient. The old Republic SpaceX listing is excluded because its provisional CoinGecko ID returned 404 and the current SpaceX RWA response did not list it.
+
+Wallet searches are read-only and are not stored by this application. Public RPCs and CoinGecko can fail, rate-limit or return partial coverage. The app omits wallet market values when the CoinGecko balance snapshot does not match the RPC amount. No persistent monitoring, notifications, production deployment or official demonstration is claimed yet. The README will gain a live link after deployment verification.
+
+## License and attribution
+
+MIT; see [LICENSE](LICENSE). Market data © CoinGecko, used subject to its terms. Blockchain observations are from Solana mainnet. Issuer terms remain the authoritative source for contractual conditions; source organizations do not endorse AssetRights.

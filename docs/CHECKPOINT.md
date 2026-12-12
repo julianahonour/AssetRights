@@ -1,0 +1,29 @@
+# Engineering checkpoint
+
+Updated 2026-12-12 UTC. Branch: `main`; remote: `origin` (`julianahonour/AssetRights`). This is a verified implementation milestone, not the final acceptance gate.
+
+## Completed
+
+- Recovered AssetRights research reports, sanitized probes, source register, research fixtures and reproducible read-only scripts. Rejected RetryLedger implementation was not imported.
+- Read official Analytics, Data & Media requirements and the primary SEC, CSA, CoinGecko, and Tessera materials.
+- Isolated prior DNS failure to the command sandbox: CoinGecko HTTPS responds outside it.
+- Ran authenticated CoinGecko probe: 28 HTTP 200 and two HTTP 404 across 30 requests. See `evidence/api_probe.json`.
+- Ran Solana mainnet RPC: all six candidate mint accounts returned Token-2022 owners and parsed decimals. See `evidence/rpc_probe.json`.
+- Read Tessera Section 2.2: issuer receipt of full divestment proceeds and an announced Redemption Start Date govern an eventual 90-day holder burn/claim window. No current open window established.
+- Built the Next.js public application, exact mint registry, deterministic entitlement engine, server-side provider adapters, read-only wallet lookup, RightsGate views, comparison, Evidence Center, monitor condition trace, and v1 API.
+- Verified the local production API returns evidence, a live CoinGecko token response and finalized Solana mint state for the issuer-confirmed SpaceX PreStocks mint. A public wallet read returned two small supported holdings; matching market quotes were unavailable and omitted.
+- Six TypeScript mechanism tests, six recovered Python research tests, and the production build passed. Browser checks covered eight routes on desktop and 390 px mobile, with no page errors or horizontal overflow. An interactive journey verified exact mint search, evidence inspection, invalid wallet handling, two public example holdings, the API response and reduced-motion behavior.
+- Added a manual fixed-allowlist Tessera terms version checker. Its initial local snapshot is content-hashed and pending review. No scheduler or persistent production store is configured.
+
+## Current blockers and next actions
+
+1. Confirm issuer-controlled mint references for Tessera and Republic. PreStocks SpaceX issuer attestation provides one issuer mint reference, subject to recheck.
+2. Re-probe issuer detail with discovered ID `republic-tokenized-pre-ipo-assets` and re-resolve SpaceX Republic coin through RWA detail. The inherited candidate slug returned 404.
+3. Finish persistent source/event monitoring, reviewed event records, watchlists, notification decisions, and a production data store. The current monitor shows a genuine dated Tessera update but does not run continuous checks.
+4. Expand the initial OpenAPI outline to full schemas; replace process-local provider request guards with a distributed production limiter; add source freshness, document review workflow, and deployment-grade security controls.
+5. Complete richer but accessible motion, browser journeys, final responsive review, and production deployment with secure environment configuration. Confirm licensing and the exact competition deadline in the submission UI.
+6. Conduct final source/security/product audit, push verified source, and prepare owner review. Official demo production remains blocked pending explicit approval.
+
+## Evidence boundary
+
+Prior synthetic tests are not live validation. The current live probes establish API reachability and mint account state; they do not establish contractual rights, current entitlement event, or issuer authorization for every mint. Historical block failure in the inherited RPC probe is unrelated to AssetRights.

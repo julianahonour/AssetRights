@@ -1,0 +1,21 @@
+import { NextResponse } from "next/server";
+import { byMint, evidence } from "@/lib/registry";
+import { evaluate } from "@/lib/engine";
+import { marketForMint, mintState } from "@/lib/providers";
+import { consume } from "@/lib/rate-limit";
+
+export async function GET(_request: Request, context: { params: Promise<{ mint: string }> }) {
+  const { mint } = await context.params;
+  const asset = byMint(mint);
+  if (!asset) return NextResponse.json({ error: "Unsupported mint", mint }, { status: 404 });
+  if (!consume("assessment", 120)) return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429, headers: { "Retry-After": "60" } });
+  const [marketResult, chainResult] = await Promise.allSettled([marketForMint(mint), mintState(mint)]);
+  return NextResponse.json({
+    asset,
+    assessment: evaluate(asset, null),
+    evidence: evidence.filter(e => asset.evidence.includes(e.id)),
+    market: marketResult.status === "fulfilled" ? marketResult.value : { status: "unavailable", reason: marketResult.reason.message },
+    blockchain: chainResult.status === "fulfilled" ? chainResult.value : { status: "unavailable", reason: chainResult.reason.message },
+    generatedAt: new Date().toISOString()
+  });
+}

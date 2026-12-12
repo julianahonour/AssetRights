@@ -1,0 +1,300 @@
+{
+  "kind": "sanitized_current_ids_probe",
+  "records": [
+    {
+      "path": "/rwas/issuers/republic-tokenized-pre-ipo-assets",
+      "params": {},
+      "checked_at": "2026-12-12T11:41:09.470776+00:00",
+      "status": 200,
+      "rate_headers": {},
+      "schema": {
+        "id": "str",
+        "name": "str",
+        "market_cap": "float",
+        "market_cap_change_24h": "float",
+        "volume_24h": "float",
+        "image": {
+          "thumb": "str",
+          "small": "str",
+          "large": "str"
+        },
+        "tokens": {
+          "type": "array",
+          "count": 1,
+          "item": {
+            "id": "str",
+            "symbol": "str",
+            "name": "str",
+            "platforms": {
+              "solana": "str"
+            }
+          }
+        },
+        "updated_at": "str"
+      },
+      "selected": {
+        "id": "republic-tokenized-pre-ipo-assets",
+        "tokens": [
+          {
+            "id": "openai-republic-pre-ipo",
+            "symbol": "preopai",
+            "name": "OpenAI (Republic Pre-IPO)",
+            "platforms": {
+              "solana": "8jo8yuaQj2t48rKKUy5V7txxVihDo1Ayb2HvuBwSisS3"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "path": "/rwas/issuers/tessera-tokenized-pre-ipo-assets",
+      "params": {},
+      "checked_at": "2026-12-12T11:41:10.504901+00:00",
+      "status": 200,
+      "rate_headers": {},
+      "schema": {
+        "id": "str",
+        "name": "str",
+        "market_cap": "NoneType",
+        "market_cap_change_24h": "NoneType",
+        "volume_24h": "NoneType",
+        "image": {
+          "thumb": "str",
+          "small": "str",
+          "large": "str"
+        },
+        "tokens": {
+          "type": "array",
+          "count": 3,
+          "item": {
+            "id": "str",
+            "symbol": "str",
+            "name": "str",
+            "platforms": {
+              "solana": "str"
+            }
+          }
+        },
+        "updated_at": "NoneType"
+      },
+      "selected": {
+        "id": "tessera-tokenized-pre-ipo-assets",
+        "tokens": [
+          {
+            "id": "tessera-kalshi-tokenized-share",
+            "symbol": "tkalshi",
+            "name": "Kalshi (Tessera Pre-IPO)",
+            "platforms": {
+              "solana": "TKLSidmLVt3cqGaaodG8tyRzoANfQwoh67AccjmubeZ"
+            }
+          },
+          {
+            "id": "openai-tessera-pre-ipo",
+            "symbol": "topenai",
+            "name": "OpenAI (Tessera Pre-IPO)",
+            "platforms": {
+              "solana": "oPAiAikWTaFj9RYoRFD35ccfwhnMcB3ThgBZRHSkjTZ"
+            }
+          },
+          {
+            "id": "tessera-spacex-tokenized-share",
+            "symbol": "tspacex",
+            "name": "SpaceX (Tessera Pre-IPO)",
+            "platforms": {
+              "solana": "TSPXcLV76s6V2zDiZQ18kBfcbnjaE2ZzNT3ga2Pd99v"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "path": "/rwas/issuers/prestocks-ecosystem",
+      "params": {},
+      "checked_at": "2026-12-12T11:41:11.220148+00:00",
+      "status": 200,
+      "rate_headers": {},
+      "schema": {
+        "id": "str",
+        "name": "str",
+        "market_cap": "float",
+        "market_cap_change_24h": "float",
+        "volume_24h": "float",
+        "image": {
+          "thumb": "str",
+          "small": "str",
+          "large": "str"
+        },
+        "tokens": {
+          "type": "array",
+          "count": 8,
+          "item": {
+            "id": "str",
+            "symbol": "str",
+            "name": "str",
+            "platforms": {
+              "solana": "str"
+            }
+          }
+        },
+        "updated_at": "str"
+      },
+      "selected": {
+        "id": "prestocks-ecosystem",
+        "tokens": [
+          {
+            "id": "anduril-prestocks-2",
+            "symbol": "anduril",
+            "name": "Anduril PreStocks",
+            "platforms": {
+              "solana": "PresTj4Yc2bAR197Er7wz4UUKSfqt6FryBEdAriBoQB"
+            }
+          },
+          {
+            "id": "anthropic-prestocks-2",
+            "symbol": "anthropic",
+            "name": "Anthropic PreStocks",
+            "platforms": {
+              "solana": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw"
+            }
+          },
+          {
+            "id": "kalshi-prestocks",
+            "symbol": "kalshi",
+            "name": "Kalshi PreStocks",
+            "platforms": {
+              "solana": "PreLWGkkeqG1s4HEfFZSy9moCrJ7btsHuUtfcCeoRua"
+            }
+          },
+          {
+            "id": "neuralink-prestocks",
+            "symbol": "neural",
+            "name": "Neuralink PreStocks",
+            "platforms": {
+              "solana": "PrekqLJvJ3qVdXmBGDiexvwUTF4rLFDa6HWS4HJbw9S"
+            }
+          },
+          {
+            "id": "openai-prestocks-2",
+            "symbol": "openai",
+            "name": "OpenAI PreStocks",
+            "platforms": {
+              "solana": "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF"
+            }
+          },
+          {
+            "id": "oura-prestocks",
+            "symbol": "oura",
+            "name": "Oura PreStocks",
+            "platforms": {
+              "solana": "Pre9atBqkocK1QngFy7Q7zvyQictEFpXdLi6bZ2qnYy"
+            }
+          },
+          {
+            "id": "polymarket-prestocks",
+            "symbol": "polymarket",
+            "name": "Polymarket PreStocks",
+            "platforms": {
+              "solana": "Pre8AREmFPtoJFT8mQSXQLh56cwJmM7CFDRuoGBZiUP"
+            }
+          },
+          {
+            "id": "spacex-prestocks-2",
+            "symbol": "spacex",
+            "name": "SpaceX PreStocks",
+            "platforms": {
+              "solana": "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "path": "/rwas/spacex-pre-ipo",
+      "params": {
+        "tokens": "true",
+        "tokenized_market_data": "true"
+      },
+      "checked_at": "2026-12-12T11:41:11.952776+00:00",
+      "status": 200,
+      "rate_headers": {},
+      "schema": {
+        "id": "str",
+        "symbol": "str",
+        "name": "str",
+        "asset_type": "str",
+        "image": {
+          "thumb": "str",
+          "small": "str",
+          "large": "str"
+        },
+        "web_slug": "str",
+        "tokens": {
+          "type": "array",
+          "count": 2,
+          "item": {
+            "id": "str",
+            "symbol": "str",
+            "name": "str",
+            "platforms": {
+              "solana": "str"
+            },
+            "issuer_details": {
+              "id": "str",
+              "name": "str"
+            }
+          }
+        },
+        "tokenized_market_data": {
+          "current_price": "float",
+          "market_cap": "float",
+          "total_volume": "float",
+          "high_24h": "float",
+          "low_24h": "float",
+          "price_change_24h": "float",
+          "price_change_percentage_24h": "float",
+          "market_cap_change_24h": "float",
+          "market_cap_change_percentage_24h": "float",
+          "last_updated": "str",
+          "price_change_percentage_1h_in_currency": "float",
+          "price_change_percentage_24h_in_currency": "float",
+          "price_change_percentage_7d_in_currency": "float",
+          "price_change_percentage_14d_in_currency": "float",
+          "price_change_percentage_30d_in_currency": "float",
+          "price_change_percentage_200d_in_currency": "float",
+          "price_change_percentage_1y_in_currency": "float"
+        },
+        "last_updated": "str"
+      },
+      "selected": {
+        "id": "spacex-pre-ipo",
+        "last_updated": "2026-12-12T11:39:50Z",
+        "tokens": [
+          {
+            "id": "spacex-prestocks-2",
+            "symbol": "spacex",
+            "name": "SpaceX PreStocks",
+            "platforms": {
+              "solana": "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh"
+            },
+            "issuer_details": {
+              "id": "prestocks-ecosystem",
+              "name": "PreStocks"
+            }
+          },
+          {
+            "id": "tessera-spacex-tokenized-share",
+            "symbol": "tspacex",
+            "name": "SpaceX (Tessera Pre-IPO)",
+            "platforms": {
+              "solana": "TSPXcLV76s6V2zDiZQ18kBfcbnjaE2ZzNT3ga2Pd99v"
+            },
+            "issuer_details": {
+              "id": "tessera-tokenized-pre-ipo-assets",
+              "name": "Tessera Tokenized Pre-IPO Assets"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

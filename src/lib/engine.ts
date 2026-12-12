@@ -1,0 +1,33 @@
+import { Asset } from "./registry";
+
+export type Condition = "verified" | "not_verified" | "conflicting";
+export type EventEvidence = { divestment: Condition; proceedsReceived: Condition; announcedStart: string | null; evidenceIds: string[]; termsVersion: string };
+export type AssessmentState = "no_verified_action" | "conditions_unresolved" | "evidence_conflicting" | "review_required" | "window_upcoming" | "window_open" | "window_closed";
+export type Assessment = { state: AssessmentState; headline: string; action: string | null; deadline: string | null; evidenceIds: string[]; missing: string[]; assessedAt: string };
+
+export function evaluate(asset: Asset, event: EventEvidence | null, now = new Date()): Assessment {
+  const base = { action: null, deadline: null, evidenceIds: [...asset.evidence, ...(event?.evidenceIds ?? [])], missing: [] as string[], assessedAt: now.toISOString() };
+  if (!asset.rule) return { ...base, state: "review_required", headline: "Holder-action terms require review", missing: ["Reviewed binding entitlement terms"] };
+  if (!event) return { ...base, state: "conditions_unresolved", headline: "Redemption conditions have not been verified", missing: ["Issuer divestment", "Issuer receipt of proceeds", "Official Redemption Start Date"] };
+  if (event.divestment === "conflicting" || event.proceedsReceived === "conflicting") return { ...base, state: "evidence_conflicting", headline: "Event evidence conflicts" };
+  if (event.termsVersion !== "2026-12-11") return { ...base, state: "review_required", headline: "Terms version requires review" };
+  const missing = [event.divestment !== "verified" && "Issuer divestment", event.proceedsReceived !== "verified" && "Issuer receipt of proceeds", !event.announcedStart && "Official Redemption Start Date"].filter(Boolean) as string[];
+  if (missing.length) return { ...base, state: "conditions_unresolved", headline: "Redemption conditions have not been verified", missing };
+  const start = new Date(event.announcedStart!);
+  if (!Number.isFinite(start.getTime())) return { ...base, state: "review_required", headline: "Invalid announced start date" };
+  // Tessera §2.2 specifies 10:00 Panama (UTC-5) on the start date and
+  // 22:00 Panama on the 90th day thereafter. The end is 12 hours after
+  // a simple 90-day timestamp offset.
+  if (start.getUTCHours() !== 15 || start.getUTCMinutes() !== 0) return { ...base, state: "review_required", headline: "Start time requires Panama terms review" };
+  const end = new Date(start.getTime() + (90 * 24 + 12) * 60 * 60 * 1000);
+  if (now < start) return { ...base, state: "window_upcoming", headline: "Verified action window has not opened", deadline: end.toISOString() };
+  if (now > end) return { ...base, state: "window_closed", headline: "Verified action window has closed", deadline: end.toISOString() };
+  return { ...base, state: "window_open", headline: "Holder burn and claim window open", action: "Review the official Tessera redemption process and eligibility", deadline: end.toISOString() };
+}
+
+export function formatRawBalance(raw: string, decimals: number): string {
+  if (!/^\d+$/.test(raw) || !Number.isInteger(decimals) || decimals < 0 || decimals > 18) throw new Error("Invalid token amount");
+  const digits = BigInt(raw).toString().padStart(decimals + 1, "0");
+  if (!decimals) return digits;
+  return `${digits.slice(0, -decimals)}.${digits.slice(-decimals).replace(/0+$/, "") || "0"}`;
+}

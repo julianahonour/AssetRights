@@ -1,0 +1,18 @@
+# AssetRights API v1
+
+Base path: `/api/v1`. All endpoints are read-only JSON and use the same registry and evaluation code as the public application. This early API has no stability guarantee; version `v1` will preserve response meaning while additive fields may be introduced. No authenticated key is accepted from a client.
+
+| Route | Purpose | Main errors |
+| --- | --- | --- |
+| `GET /assets?q=SpaceX` | Search supported assets, including exact mint | 400 long query |
+| `GET /assets/{mint}` | Exact mint assessment with rights, evidence, market and chain status | 404 unsupported mint |
+| `GET /wallet/{address}` | Read-only wallet holdings verified through Solana RPC | 400 invalid address; 503 provider failure |
+| `GET /evidence` | Research and issuer source register | — |
+
+Asset identity states: `verified` means an issuer-controlled mint reference was found and cross-checked; `cross_checked` means CoinGecko and Solana agree but issuer mint publication remains pending. Rights use `yes`, `no`, `conditional`, or `unknown`.
+
+Market values are reference information. `retrievedAt` marks AssetRights retrieval, not the market observation time. `marketTimestamp: null` means source freshness is not established. `blockchain.slot` is the finalized Solana context slot. Evidence records include original URL, organization, publication date where known, section, scope, interpretation, limitation, and access date.
+
+The developer page includes a live request. API clients should handle market or blockchain objects with `status: unavailable` without treating an assessment as fully refreshed. CoinGecko commercial API access is server-side and is not proxied.
+
+Provider-backed routes currently have a process-local request guard (120 assessments and 30 wallet lookups per minute); HTTP 429 includes `Retry-After: 60`. This guard is not a distributed production rate limit. Wallet responses are `private, no-store`, and CoinGecko wallet calls are not cached by AssetRights.

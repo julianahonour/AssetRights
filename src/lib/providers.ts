@@ -1,0 +1,80 @@
+import "server-only";
+import { assets, byMint } from "./registry";
+import { formatRawBalance } from "./engine";
+
+const CG = "https://pro-api.coingecko.com/api/v3";
+const TOKEN_2022 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
+const TOKEN_CLASSIC = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+
+async function coingecko(path: string, cache: "short" | "none" = "short"): Promise<unknown> {
+  const key = process.env.COINGECKO_PRO_API_KEY;
+  if (!key) throw new Error("CoinGecko is not configured");
+  const response = await fetch(CG + path, { headers: { "x-cg-pro-api-key": key, Accept: "application/json" }, ...(cache === "none" ? { cache: "no-store" as const } : { next: { revalidate: 60 } }), signal: AbortSignal.timeout(12000) });
+  if (!response.ok) throw new Error(`CoinGecko returned ${response.status}`);
+  return response.json();
+}
+
+type TokenResponse = { data?: { attributes?: { price_usd?: string | null; total_reserve_in_usd?: string | null; coingecko_coin_id?: string | null; decimals?: number } } };
+export async function marketForMint(mint: string) {
+  const result = await coingecko(`/onchain/networks/solana/tokens/${mint}`) as TokenResponse;
+  const a = result.data?.attributes;
+  const known = byMint(mint);
+  if (known && a?.coingecko_coin_id && a.coingecko_coin_id !== known.id) throw new Error("CoinGecko mint identity conflict");
+  return { priceUsd: a?.price_usd ?? null, liquidityUsd: a?.total_reserve_in_usd ?? null, coinId: a?.coingecko_coin_id ?? null, retrievedAt: new Date().toISOString(), source: "CoinGecko onchain token API", classification: "live_request", marketTimestamp: null };
+}
+
+type CGBalance = { address: string; balance_raw: string; decimals: number; price_usd: string | null; value_usd: string | null; coingecko_coin_id: string | null };
+type CGBalances = { data?: { attributes?: { balances?: CGBalance[]; networks?: { network: string; last_updated_at: string }[] } } };
+
+async function rpc(method: string, params: unknown[]) {
+  const endpoint = process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com";
+  const url = new URL(endpoint);
+  if (url.protocol !== "https:") throw new Error("Solana RPC must use HTTPS");
+  const response = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), cache: "no-store", signal: AbortSignal.timeout(12000) });
+  if (!response.ok) throw new Error(`Solana RPC returned ${response.status}`);
+  const data = await response.json();
+  if (data.error) throw new Error(`Solana RPC error ${data.error.code}`);
+  return data.result;
+}
+
+export async function mintState(mint: string) {
+  const result = await rpc("getAccountInfo", [mint, { encoding: "jsonParsed", commitment: "finalized" }]);
+  const value = result.value;
+  if (!value) return null;
+  const info = value.data?.parsed?.info;
+  return { ownerProgram: value.owner, decimals: info?.decimals ?? null, supplyRaw: info?.supply ?? null, mintAuthority: info?.mintAuthority ?? null, freezeAuthority: info?.freezeAuthority ?? null, extensionTypes: (info?.extensions ?? []).map((x: { extension: string }) => x.extension), slot: result.context.slot, observedAt: new Date().toISOString() };
+}
+
+async function tokenAccounts(address: string) {
+  const programs = [TOKEN_CLASSIC, TOKEN_2022];
+  const results = await Promise.all(programs.map(programId => rpc("getTokenAccountsByOwner", [address, { programId }, { encoding: "jsonParsed", commitment: "finalized" }])));
+  const balances = new Map<string, { raw: bigint; decimals: number }>();
+  for (const result of results) for (const account of result.value ?? []) {
+    const info = account.account?.data?.parsed?.info;
+    if (!info?.mint || !info?.tokenAmount?.amount) continue;
+    const decimals = info.tokenAmount.decimals;
+    if (!Number.isInteger(decimals) || decimals < 0 || decimals > 18) continue;
+    const previous = balances.get(info.mint);
+    if (previous && previous.decimals !== decimals) throw new Error("Conflicting token decimals");
+    balances.set(info.mint, { raw: (previous?.raw ?? 0n) + BigInt(info.tokenAmount.amount), decimals });
+  }
+  return balances;
+}
+
+export async function walletExposure(address: string) {
+  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address)) throw new Error("Invalid Solana wallet address");
+  const [cg, chain] = await Promise.all([
+    coingecko(`/onchain/wallets/${address}/balances?networks=solana`, "none") as Promise<CGBalances>,
+    tokenAccounts(address)
+  ]);
+  const cgByMint = new Map((cg.data?.attributes?.balances ?? []).filter(x => x.address).map(x => [x.address, x]));
+  const holdings = assets.map(asset => {
+    const account = chain.get(asset.mint);
+    const raw = account?.raw ?? 0n;
+    const quote = cgByMint.get(asset.mint);
+    const quoteMatches = quote?.balance_raw === raw.toString() && quote?.decimals === account?.decimals;
+    return { assetId: asset.id, mint: asset.mint, identity: asset.identity, amountRaw: raw.toString(), balance: formatRawBalance(raw.toString(), account?.decimals ?? 0), priceUsd: quoteMatches ? quote?.price_usd ?? null : null, referenceValueUsd: quoteMatches ? quote?.value_usd ?? null : null, quoteAvailable: quoteMatches };
+  }).filter(x => BigInt(x.amountRaw) > 0n);
+  const unrecognized = [...chain.keys()].filter(mint => !byMint(mint)).length;
+  return { address, holdings, unrecognizedMintCount: unrecognized, observedAt: new Date().toISOString(), marketSource: "CoinGecko", balanceSource: "Solana mainnet RPC", note: "Reference market values are not executable proceeds or legal claim values." };
+}
