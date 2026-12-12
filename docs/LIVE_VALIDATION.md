@@ -18,7 +18,7 @@ The public application currently uses exact mint token data and wallet balances 
 
 `evidence/rpc_probe.json`: all six candidate mint accounts returned on mainnet with Token-2022 as owner. OpenAI Republic has 2 decimals; OpenAI Tessera 9; OpenAI PreStocks 9; SpaceX Republic candidate 2; SpaceX PreStocks 9; SpaceX Tessera 9. The historical block request in the inherited probe was unrelated to AssetRights and failed due to transaction version support, not mint verification.
 
-The PreStocks SpaceX mint also appears in its issuer-hosted 17 June 2026 attestation, providing an issuer mint reference. The Tessera mints match CoinGecko and Solana account state but lack an issuer-controlled mint publication in the reviewed sources. They remain cross-checked rather than fully verified.
+The PreStocks SpaceX mint appears in its issuer-hosted 17 June 2026 attestation. Tessera's [official on-chain programs document](https://docs.tessera.pe/technicals/on-chain-programs) identifies both T-SpaceX and T-OpenAI mints. Both Tessera mint and freeze authorities in that document match the finalized RPC observations. These three identities are marked verified. Republic OpenAI and PreStocks OpenAI still lack reviewed issuer-controlled mint references.
 
 ## End-to-end check
 
@@ -26,6 +26,6 @@ The local production server returned a 200 JSON assessment for mint `PreANxuXjsy
 
 ## Remaining validation
 
-Issuer-controlled mint references for Tessera, current Tessera redemption notices, PreStocks binding conversion terms, wallet quote coverage, API rate headers, freshness and licensing for redistribution, production deployment, and persistent monitoring remain open.
+Issuer-controlled mint references for Republic OpenAI and PreStocks OpenAI, current Tessera redemption notices, PreStocks binding conversion terms, wallet quote coverage, API rate headers, freshness and licensing for redistribution, production deployment, and persistent monitoring remain open.
 
 Tessera's [25 November update](https://blog.tessera.pe/posts/the-gate-moved) says T-SpaceX divestment was underway and no start date had been announced as of 26 November. This historical statement is displayed in the product with its date and limitation. It does not verify completion or proceeds receipt.

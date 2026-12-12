@@ -16,12 +16,12 @@ AssetRights resolves an exact Solana mint, presents reviewed issuer rights, eval
 
 1. **Before purchase:** search an asset, open its RightsGate assessment, inspect sources, and compare SpaceX representations.
 2. **After purchase:** enter a public Solana wallet address and inspect supported balances. No connection or signature is requested.
-3. **When terms matter:** inspect the Tessera condition trace. Its terms require full issuer divestment, receipt of proceeds and an announced start before a 90-day burn/claim period. No current open window or deadline has been verified.
+3. **When terms matter:** inspect the Tessera condition trace and dated issuer event, then save an asset to a browser-local watchlist. Its terms require full issuer divestment, receipt of proceeds and an announced start before a 90-day burn/claim period. No current open window or deadline has been verified.
 4. **For developers:** request the same assessment at `GET /api/v1/assets/{mint}` and render its evidence in a purchase flow.
 
 ## Genuine example
 
-The issuer-hosted [SpaceX PreStocks attestation](https://prestocks.com/documents/spacex-prestocks-attestation-report.pdf) identifies Solana mint `PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh`. Its mint account was read from Solana mainnet and its CoinGecko ID matched. The [PreStocks product page](https://prestocks.com/spacex) says the token provides economic exposure without direct ownership, voting or dividends. Tessera's [binding terms, §2.2](https://terms.tessera.pe/) describe a different, conditional loan participation claim. Tessera's mint is cross-checked against CoinGecko and Solana but still awaits an issuer-controlled mint reference in the reviewed sources.
+The issuer-hosted [SpaceX PreStocks attestation](https://prestocks.com/documents/spacex-prestocks-attestation-report.pdf) identifies Solana mint `PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh`. Its mint account was read from Solana mainnet and its CoinGecko ID matched. The [PreStocks product page](https://prestocks.com/spacex) says the token provides economic exposure without direct ownership, voting or dividends. Tessera's [binding terms, §2.2](https://terms.tessera.pe/) describe a different, conditional loan participation claim. Tessera's [official mint list](https://docs.tessera.pe/technicals/on-chain-programs) identifies T-SpaceX and T-OpenAI; both mint and freeze authorities matched finalized Solana RPC observations.
 
 In a [Tessera statement dated 25 November 2026](https://blog.tessera.pe/posts/the-gate-moved), the issuer said its underlying T-SpaceX investment was being divested and no Redemption Start Date had been announced as of 26 November. This is a historical issuer update, not proof that the issuer has received proceeds or that redemption is open now.
 
@@ -48,7 +48,7 @@ flowchart LR
   A --> API[Developer API]
 ```
 
-The source-derived registry is separate from live market observations. Unknown, unverified and unavailable states remain explicit. The monitoring UI currently displays reviewed conditions; persistent document polling and notifications are not yet operational.
+The source-derived registry is separate from live market observations. Unknown, unverified and unavailable states remain explicit. The monitoring UI displays reviewed conditions and a historical event; persistent document polling and notifications are not yet operational. Watchlists stay in the browser and do not create server subscriptions.
 
 ## Run locally
 
@@ -72,7 +72,7 @@ Run `npm test` for deterministic engine checks and `npm run build` for the produ
 
 ## Coverage and limitations
 
-Five current CoinGecko-listed Solana representations are in the registry: PreStocks SpaceX, Tessera SpaceX, Tessera OpenAI, Republic OpenAI and PreStocks OpenAI. Only PreStocks SpaceX has an issuer-hosted mint reference reviewed so far. Rights coverage varies by issuer; unknown means evidence is insufficient. The old Republic SpaceX listing is excluded because its provisional CoinGecko ID returned 404 and the current SpaceX RWA response did not list it.
+Five current CoinGecko-listed Solana representations are in the registry: PreStocks SpaceX, Tessera SpaceX, Tessera OpenAI, Republic OpenAI and PreStocks OpenAI. The two Tessera mints and PreStocks SpaceX have issuer-controlled mint references. Rights coverage varies by issuer; unknown means evidence is insufficient. The old Republic SpaceX listing is excluded because its provisional CoinGecko ID returned 404 and the current SpaceX RWA response did not list it.
 
 Wallet searches are read-only and are not stored by this application. Public RPCs and CoinGecko can fail, rate-limit or return partial coverage. The app omits wallet market values when the CoinGecko balance snapshot does not match the RPC amount. No persistent monitoring, notifications, production deployment or official demonstration is claimed yet. The README will gain a live link after deployment verification.
 

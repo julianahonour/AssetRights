@@ -6,6 +6,8 @@ Base path: `/api/v1`. All endpoints are read-only JSON and use the same registry
 | --- | --- | --- |
 | `GET /assets?q=SpaceX` | Search supported assets, including exact mint | 400 long query |
 | `GET /assets/{mint}` | Exact mint assessment with rights, evidence, market and chain status | 404 unsupported mint |
+| `GET /assets/{mint}/events` | Reviewed issuer event history | 404 unsupported mint |
+| `GET /assets/{mint}/versions` | Dated assessment versions | 404 unsupported mint |
 | `GET /wallet/{address}` | Read-only wallet holdings verified through Solana RPC | 400 invalid address; 503 provider failure |
 | `GET /evidence` | Research and issuer source register | — |
 

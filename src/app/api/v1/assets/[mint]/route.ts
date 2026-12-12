@@ -3,6 +3,7 @@ import { byMint, evidence } from "@/lib/registry";
 import { evaluate } from "@/lib/engine";
 import { marketForMint, mintState } from "@/lib/providers";
 import { consume } from "@/lib/rate-limit";
+import { assessmentVersionsForAsset, eventsForAsset } from "@/lib/events";
 
 export async function GET(_request: Request, context: { params: Promise<{ mint: string }> }) {
   const { mint } = await context.params;
@@ -13,6 +14,8 @@ export async function GET(_request: Request, context: { params: Promise<{ mint: 
   return NextResponse.json({
     asset,
     assessment: evaluate(asset, null),
+    assessmentVersion: assessmentVersionsForAsset(asset.id)[0]?.version ?? null,
+    events: eventsForAsset(asset.id),
     evidence: evidence.filter(e => asset.evidence.includes(e.id)),
     market: marketResult.status === "fulfilled" ? marketResult.value : { status: "unavailable", reason: marketResult.reason.message },
     blockchain: chainResult.status === "fulfilled" ? chainResult.value : { status: "unavailable", reason: chainResult.reason.message },

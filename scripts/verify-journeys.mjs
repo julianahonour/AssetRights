@@ -13,6 +13,13 @@ await page.locator('.asset-row').first().click();
 await page.waitForURL('**/assets/spacex-prestocks-2');
 result.rightsGate = await page.getByRole('heading', { name: 'Rights assessment' }).isVisible();
 result.evidenceVisible = await page.getByRole('heading', { name: 'Supporting evidence' }).isVisible();
+await page.getByRole('button', { name: 'Add to watchlist' }).click();
+result.watchlistToggle = await page.getByRole('button', { name: 'Remove from watchlist' }).isVisible();
+await page.goto('http://localhost:3000/compare');
+result.comparisonMarket = await page.getByRole('row', { name: /CoinGecko reference price/ }).isVisible();
+result.comparisonCaveat = await page.getByText('No arbitrage, premium, or discount is inferred.', { exact: false }).isVisible();
+await page.goto('http://localhost:3000/assets/tessera-spacex-tokenized-share');
+result.tesseraMintVerified = await page.getByText('Issuer mint verified', { exact: true }).isVisible();
 
 await page.goto('http://localhost:3000/wallet');
 await page.getByRole('textbox', { name: 'Solana public wallet address' }).fill('invalid');
@@ -26,15 +33,22 @@ result.publicWalletHoldingRows = await page.locator('.results .asset-row').count
 
 await page.goto('http://localhost:3000/monitor');
 result.noFalseDeadline = await page.getByText('No deadline or open redemption has been verified.', { exact: false }).isVisible();
+result.watchlistPersists = await page.getByRole('heading', { name: 'Watchlist and monitoring' }).isVisible() && await page.getByRole('link', { name: 'SpaceX PreStocks' }).isVisible();
 
 const response = await page.request.get('http://localhost:3000/api/v1/assets/PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh');
 const json = await response.json();
 result.api = { status: response.status(), assetId: json.asset?.id, evidenceCount: json.evidence?.length, marketStatus: json.market?.status ?? 'available', chainSlot: json.blockchain?.slot ?? null };
+const events = await page.request.get('http://localhost:3000/api/v1/assets/TSPXcLV76s6V2zDiZQ18kBfcbnjaE2ZzNT3ga2Pd99v/events');
+const versions = await page.request.get('http://localhost:3000/api/v1/assets/TSPXcLV76s6V2zDiZQ18kBfcbnjaE2ZzNT3ga2Pd99v/versions');
+result.history = { event: (await events.json()).data?.[0]?.conditionEffect, version: (await versions.json()).data?.[0]?.state };
 
+await page.goto('http://localhost:3000/');
+result.marquee = await page.locator('.signal-track').evaluate(el => ({ animation: getComputedStyle(el).animationName, groups: el.children.length, widthsMatch: Math.abs(el.children[0].getBoundingClientRect().width - el.children[1].getBoundingClientRect().width) < 1 }));
 await page.emulateMedia({ reducedMotion: 'reduce' });
 await page.goto('http://localhost:3000/');
 result.reducedMotion = await page.locator('.hero-preview').evaluate(el => getComputedStyle(el).animationDuration);
+result.reducedMarquee = await page.locator('.signal-track').evaluate(el => getComputedStyle(el).animationName);
 
 await browser.close();
 console.log(JSON.stringify(result, null, 2));
-if (!result.exactMintSearch || !result.rightsGate || !result.evidenceVisible || result.invalidWalletRejected !== 'Invalid Solana wallet address' || result.publicWalletHoldingRows < 1 || !result.noFalseDeadline || result.api.status !== 200 || !result.api.chainSlot) process.exitCode = 1;
+if (!result.exactMintSearch || !result.rightsGate || !result.evidenceVisible || !result.watchlistToggle || !result.watchlistPersists || !result.comparisonMarket || !result.comparisonCaveat || !result.tesseraMintVerified || result.invalidWalletRejected !== 'Invalid Solana wallet address' || result.publicWalletHoldingRows < 1 || !result.noFalseDeadline || result.api.status !== 200 || !result.api.chainSlot || result.history.event !== 'context_only' || result.history.version !== 'conditions_unresolved' || result.marquee.animation !== 'signal-scroll' || !result.marquee.widthsMatch || result.reducedMarquee !== 'none') process.exitCode = 1;
