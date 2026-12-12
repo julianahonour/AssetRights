@@ -20,14 +20,16 @@ Updated 2026-12-12 UTC. Branch: `main`; remote: `origin` (`julianahonour/AssetRi
 - Corrected CoinGecko wallet pagination (100 records per page, bounded to 10 pages). The public example returned two supported holdings with quote coverage and issuer/underlying exposure using precise decimal sums. Added a scheduled GitHub Actions source-hash check with a committed Tessera baseline; it is inactive until pushed to the remote repository and never auto-publishes entitlement rules.
 - Published OpenAPI 3.1 response schemas and validated six local live API routes against them. The latest browser journey verified two public-wallet holdings, quote coverage, exposure group views, historical event status, and reduced-motion behavior.
 - Reviewed Tessera's 2 December issuer commentary and recorded its dated no-start statement as a second historical context event. The statement does not establish a current redemption status.
+- Pushed verified source through commit `87c39a5` to the public `main` branch. GitHub registered the scheduled source workflow and its first manual run, `49032878167`, succeeded. Created the Vercel `assetrights` project, stored the CoinGecko key as a sensitive production-only variable, set the Next.js framework, and disabled Vercel Authentication for public access. Production deployment `dpl_6nki8GdyMrH4CjKeYtFDUAriGVSy` is live at `https://assetrights.vercel.app`.
+- Verified the signed-out production homepage, asset search, assessment, Evidence API, live CoinGecko price, finalized Solana mint slot, and public example wallet with two supported holdings. Production browser checks covered eight routes on desktop and 390 px mobile with no page errors or horizontal overflow; full production journeys passed. Current GitHub-to-Vercel connection failed despite a public repository, so releases use the CLI.
 
 ## Current blockers and next actions
 
 1. Confirm issuer-controlled mint references for Republic OpenAI and PreStocks OpenAI. Tessera T-SpaceX and T-OpenAI were confirmed against official Tessera documentation and finalized RPC authorities; PreStocks SpaceX has an issuer-hosted attestation.
 2. Re-probe issuer detail with discovered ID `republic-tokenized-pre-ipo-assets` and re-resolve SpaceX Republic coin through RWA detail. The inherited candidate slug returned 404.
-3. Finish persistent source/event monitoring, reviewed event records, watchlists, notification decisions, and a production data store. The GitHub Actions check is not yet pushed or operational; it detects term drift for human review but does not update the public assessment automatically.
+3. Finish persistent source/event monitoring, reviewed event records, watchlists, notification decisions, and a production data store. The daily GitHub Actions terms check is operational; it detects drift for human review but does not update the public assessment automatically.
 4. Add API response validation to repeatable integration checks; replace process-local provider request guards with a distributed production limiter; add source freshness, document review workflow, and deployment-grade security controls.
-5. Complete richer but accessible motion, browser journeys, final responsive review, and production deployment with secure environment configuration. Confirm licensing and the exact competition deadline in the submission UI.
+5. Complete richer but accessible motion, final responsive review, deployment automation if GitHub integration becomes available, and production audit. Confirm licensing and the exact competition deadline in the submission UI.
 6. Conduct final source/security/product audit, push verified source, and prepare owner review. Official demo production remains blocked pending explicit approval.
 
 ## Evidence boundary

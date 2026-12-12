@@ -2,11 +2,12 @@ import { chromium } from '@playwright/test';
 import { existsSync } from 'node:fs';
 
 const cached = '/home/angela/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell';
+const baseUrl = process.env.BASE_URL || 'http://localhost:3000';
 const browser = await chromium.launch({ headless: true, ...(existsSync(cached) ? { executablePath: cached } : {}) });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const result = {};
 
-await page.goto('http://localhost:3000/assets');
+await page.goto(baseUrl + '/assets');
 await page.getByRole('textbox', { name: 'Search assets' }).fill('PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh');
 result.exactMintSearch = await page.locator('.asset-row').count() === 1;
 await page.locator('.asset-row').first().click();
@@ -15,13 +16,13 @@ result.rightsGate = await page.getByRole('heading', { name: 'Rights assessment' 
 result.evidenceVisible = await page.getByRole('heading', { name: 'Supporting evidence' }).isVisible();
 await page.getByRole('button', { name: 'Add to watchlist' }).click();
 result.watchlistToggle = await page.getByRole('button', { name: 'Remove from watchlist' }).isVisible();
-await page.goto('http://localhost:3000/compare');
+await page.goto(baseUrl + '/compare');
 result.comparisonMarket = await page.getByRole('row', { name: /CoinGecko reference price/ }).isVisible();
 result.comparisonCaveat = await page.getByText('No arbitrage, premium, or discount is inferred.', { exact: false }).isVisible();
-await page.goto('http://localhost:3000/assets/tessera-spacex-tokenized-share');
+await page.goto(baseUrl + '/assets/tessera-spacex-tokenized-share');
 result.tesseraMintVerified = await page.getByText('Issuer mint verified', { exact: true }).isVisible();
 
-await page.goto('http://localhost:3000/wallet');
+await page.goto(baseUrl + '/wallet');
 await page.getByRole('textbox', { name: 'Solana public wallet address' }).fill('invalid');
 await page.getByRole('button', { name: 'Check wallet' }).click();
 await page.locator('.form-error').getByText('Invalid Solana wallet address').waitFor();
@@ -37,22 +38,22 @@ result.mobileWalletOverflow = await page.evaluate(() => document.documentElement
 result.mobileWalletRows = await page.locator('.results .card').first().locator('.asset-row').count();
 await page.setViewportSize({ width: 1280, height: 800 });
 
-await page.goto('http://localhost:3000/monitor');
+await page.goto(baseUrl + '/monitor');
 result.noFalseDeadline = await page.getByText('No deadline or open redemption has been verified.', { exact: false }).isVisible();
 result.latestIssuerSource = await page.getByRole('link', { name: 'Read Tessera update' }).getAttribute('href');
 result.watchlistPersists = await page.getByRole('heading', { name: 'Watchlist and monitoring' }).isVisible() && await page.getByRole('link', { name: 'SpaceX PreStocks' }).isVisible();
 
-const response = await page.request.get('http://localhost:3000/api/v1/assets/PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh');
+const response = await page.request.get(baseUrl + '/api/v1/assets/PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh');
 const json = await response.json();
 result.api = { status: response.status(), assetId: json.asset?.id, evidenceCount: json.evidence?.length, marketStatus: json.market?.status ?? 'available', chainSlot: json.blockchain?.slot ?? null };
-const events = await page.request.get('http://localhost:3000/api/v1/assets/TSPXcLV76s6V2zDiZQ18kBfcbnjaE2ZzNT3ga2Pd99v/events');
-const versions = await page.request.get('http://localhost:3000/api/v1/assets/TSPXcLV76s6V2zDiZQ18kBfcbnjaE2ZzNT3ga2Pd99v/versions');
+const events = await page.request.get(baseUrl + '/api/v1/assets/TSPXcLV76s6V2zDiZQ18kBfcbnjaE2ZzNT3ga2Pd99v/events');
+const versions = await page.request.get(baseUrl + '/api/v1/assets/TSPXcLV76s6V2zDiZQ18kBfcbnjaE2ZzNT3ga2Pd99v/versions');
 result.history = { event: (await events.json()).data?.[0]?.conditionEffect, version: (await versions.json()).data?.[0]?.state };
 
-await page.goto('http://localhost:3000/');
+await page.goto(baseUrl + '/');
 result.marquee = await page.locator('.signal-track').evaluate(el => ({ animation: getComputedStyle(el).animationName, groups: el.children.length, widthsMatch: Math.abs(el.children[0].getBoundingClientRect().width - el.children[1].getBoundingClientRect().width) < 1 }));
 await page.emulateMedia({ reducedMotion: 'reduce' });
-await page.goto('http://localhost:3000/');
+await page.goto(baseUrl + '/');
 result.reducedMotion = await page.locator('.hero-preview').evaluate(el => getComputedStyle(el).animationDuration);
 result.reducedMarquee = await page.locator('.signal-track').evaluate(el => getComputedStyle(el).animationName);
 

@@ -6,6 +6,8 @@ AssetRights connects supported Solana tokenized assets with issuer terms, invest
 
 ![AssetRights landing page](docs/screenshots/desktop-home.png)
 
+**[Open AssetRights](https://assetrights.vercel.app)** · [Explore assets](https://assetrights.vercel.app/assets) · [Check a wallet](https://assetrights.vercel.app/wallet) · [Evidence Center](https://assetrights.vercel.app/evidence) · [Developer API](https://assetrights.vercel.app/developers)
+
 ## Why this exists
 
 The [US SEC staff's January 2026 statement](https://www.sec.gov/newsroom/speeches-statements/corp-fin-statement-tokenized-securities-012826-statement-tokenized-securities) describes tokenized security structures with different holder rights. The [Canadian Securities Administrators' November 2026 research](https://www.securities-administrators.ca/reports/tokenization-project/) notes that tokenization alone does not alter ownership rights. A token that tracks a company is not necessarily a share in that company.
@@ -23,7 +25,7 @@ AssetRights resolves an exact Solana mint, presents reviewed issuer rights, eval
 
 The issuer-hosted [SpaceX PreStocks attestation](https://prestocks.com/documents/spacex-prestocks-attestation-report.pdf) identifies Solana mint `PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh`. Its mint account was read from Solana mainnet and its CoinGecko ID matched. The [PreStocks product page](https://prestocks.com/spacex) says the token provides economic exposure without direct ownership, voting or dividends. Tessera's [binding terms, §2.2](https://terms.tessera.pe/) describe a different, conditional loan participation claim. Tessera's [official mint list](https://docs.tessera.pe/technicals/on-chain-programs) identifies T-SpaceX and T-OpenAI; both mint and freeze authorities matched finalized Solana RPC observations.
 
-In a [Tessera statement dated 25 November 2026](https://blog.tessera.pe/posts/the-gate-moved), the issuer said its underlying T-SpaceX investment was being divested and no Redemption Start Date had been announced as of 26 November. This is a historical issuer update, not proof that the issuer has received proceeds or that redemption is open now.
+In a [Tessera statement published 2 December 2026](https://blog.tessera.pe/posts/if-tesla-becomes-spacex), the issuer said its underlying T-SpaceX investment was being divested and no Redemption Start Date had been announced as of that date. This is a historical issuer update, not proof that the issuer has received proceeds or that redemption is open now.
 
 ## How CoinGecko API is used
 
@@ -48,7 +50,7 @@ flowchart LR
   A --> API[Developer API]
 ```
 
-The source-derived registry is separate from live market observations. Unknown, unverified and unavailable states remain explicit. The monitoring UI displays reviewed conditions and a historical event. A daily GitHub Actions check for changes to Tessera's terms is prepared but will only run after the workflow is pushed; a changed hash requires human review before any entitlement rule changes. Notifications are not implemented. Watchlists stay in the browser and do not create server subscriptions.
+The source-derived registry is separate from live market observations. Unknown, unverified and unavailable states remain explicit. The monitoring UI displays reviewed conditions and two historical events. A daily GitHub Actions check for changes to Tessera's terms is active and its first run passed; a changed hash requires human review before any entitlement rule changes. This check does not itself publish a new assessment. Notifications are not implemented. Watchlists stay in the browser and do not create server subscriptions.
 
 ## Run locally
 
@@ -68,13 +70,13 @@ Environment variables:
 | `COINGECKO_PRO_API_KEY` | Server-side authenticated CoinGecko requests |
 | `SOLANA_RPC_URL` | Optional HTTPS mainnet RPC endpoint |
 
-Run `npm test` for deterministic engine checks and `npm run build` for the production build. `scripts/validate_api.py` and `scripts/probe_rpc.py` reproduce read-only provider checks; see [live validation](docs/LIVE_VALIDATION.md). The [API reference](docs/API.md) documents public routes. [Implementation plan](docs/IMPLEMENTATION_PLAN.md) and [checkpoint](docs/CHECKPOINT.md) record current state.
+Run `npm test` for deterministic engine checks and `npm run build` for the production build. `scripts/validate_api.py` and `scripts/probe_rpc.py` reproduce read-only provider checks; see [live validation](docs/LIVE_VALIDATION.md). After starting the app, install `requirements-dev.txt` to run `scripts/validate_live_api.py` against the published OpenAPI schemas. Set `BASE_URL=https://assetrights.vercel.app` for production browser checks. The [API reference](docs/API.md), [deployment guide](docs/DEPLOYMENT.md), [implementation plan](docs/IMPLEMENTATION_PLAN.md), and [checkpoint](docs/CHECKPOINT.md) record the current state.
 
 ## Coverage and limitations
 
 Five current CoinGecko-listed Solana representations are in the registry: PreStocks SpaceX, Tessera SpaceX, Tessera OpenAI, Republic OpenAI and PreStocks OpenAI. The two Tessera mints and PreStocks SpaceX have issuer-controlled mint references. Rights coverage varies by issuer; unknown means evidence is insufficient. The old Republic SpaceX listing is excluded because its provisional CoinGecko ID returned 404 and the current SpaceX RWA response did not list it.
 
-Wallet searches are read-only and are not stored by this application. Public RPCs and CoinGecko can fail, rate-limit or return partial coverage. The app omits wallet market values when the CoinGecko balance snapshot does not match the RPC amount, and labels quote coverage when pagination is incomplete. Persistent event monitoring, notifications, production deployment and an official demonstration are not claimed yet. The README will gain a live link after deployment verification.
+Wallet searches are read-only and are not stored by this application. Public RPCs and CoinGecko can fail, rate-limit or return partial coverage. The app omits wallet market values when the CoinGecko balance snapshot does not match the RPC amount, and labels quote coverage when pagination is incomplete. The public Vercel deployment was verified on 12 December 2026 with live CoinGecko and Solana responses. Persistent event ingestion, notifications and an official demonstration are not claimed. GitHub to Vercel automatic deployment is not connected; production releases currently use the Vercel CLI. See the [security and privacy review](docs/SECURITY.md) for controls and open risks.
 
 ## License and attribution
 

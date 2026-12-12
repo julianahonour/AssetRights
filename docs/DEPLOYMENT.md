@@ -1,0 +1,24 @@
+# Deployment
+
+- Production application: https://assetrights.vercel.app
+- Vercel project: `assetrights`
+- Verified deployment: `dpl_6nki8GdyMrH4CjKeYtFDUAriGVSy`, 12 December 2026 UTC
+- Source commit: `87c39a5` on `main`
+
+The Vercel project uses the Next.js framework preset. `COINGECKO_PRO_API_KEY` is stored as a sensitive production environment variable; it is never sent to the browser. `SOLANA_RPC_URL` is optional and defaults to Solana's public mainnet RPC endpoint. Vercel Authentication is disabled for signed-out public access. No paid database or background worker is configured.
+
+## Release procedure
+
+1. Run `npm test` and `npm run build` locally.
+2. Review staged files and scan for secrets before committing.
+3. Push the verified commit to `main`.
+4. Run `vercel --prod --yes` from the linked working tree.
+5. Verify the signed-out production homepage, API, live market and chain observations, wallet lookup, and browser journeys with `BASE_URL=https://assetrights.vercel.app`.
+
+GitHub-to-Vercel repository connection currently fails for this account, so a Git push alone does not publish a new Vercel build. Keep the deployed commit and Vercel deployment ID together in this document.
+
+## Monitoring
+
+The repository's `Issuer source check` GitHub Actions workflow runs daily at 09:17 UTC and can be triggered manually. It compares the allowlisted Tessera terms with a committed normalized SHA-256 baseline, stores only a metadata artifact, and fails if the source changes or the check fails. A human must inspect and approve changed terms before updating the baseline, structured rule, or public assessment. The first manual run, `49032878167`, succeeded on 12 December 2026.
+
+This workflow is a source drift check. It is not a continuous entitlement event feed, notification system, or legal review service. The app's historical events and assessments are published from reviewed source records in the repository.
