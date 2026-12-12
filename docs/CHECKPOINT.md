@@ -33,7 +33,7 @@ Updated 2026-12-13 Lagos time (2026-12-12 UTC). Branch: `main`; remote: `origin`
 - Release `d17a08b` was pushed and deployed as `dpl_4RJwVNapU4CaM5kpkyQdEt7kY6a9`. A signed-out production API request confirmed the partial asset now shows unknown rights.
 - Six signed-out production API responses passed OpenAPI schema validation on the current deployment. The full production browser journey passed, including wallet exposure, historical entitlement evidence, cross-origin RightsGate integration, and reduced-motion behavior.
 - Release `c7322da` was pushed and deployed as `dpl_EmgfLANTbW6hUcqiwkdCToc6d3PS`. The Solana mint adapter rejects unexpected account owners, non-mint accounts, missing fields and invalid authorities. TypeScript checks, thirteen mechanism tests, production build, dependency audit, six signed-out production API schema validations and the full browser journey passed.
-- Found the issuer-controlled OpenAI PreStocks mint link on its own product page. The page points to the same mint seen in CoinGecko and finalized RPC, and its footer states the issuer's ownership, voting and dividend limitations. The identity and issuer-described rights have been updated locally; binding conversion terms remain unknown pending review and release.
+- Release `cb134df` was pushed and deployed as `dpl_7U2hNtGrLG26YSNw8fTGBJUz7ewk`. The issuer-controlled OpenAI PreStocks product page points to the same mint seen in CoinGecko and finalized RPC. Its footer states the issuer's ownership, voting and dividend limitations. The signed-out production assessment shows verified identity and issuer-stated rights with binding conversion terms still unresolved. Fourteen tests and build passed.
 
 ## Current blockers and next actions
 

@@ -2,8 +2,8 @@
 
 - Production application: https://assetrights.vercel.app
 - Vercel project: `assetrights`
-- Verified deployment: `dpl_EmgfLANTbW6hUcqiwkdCToc6d3PS`, 12 December 2026 UTC
-- Source commit: `c7322da` on `main`
+- Verified deployment: `dpl_7U2hNtGrLG26YSNw8fTGBJUz7ewk`, 12 December 2026 UTC
+- Source commit: `cb134df` on `main`
 
 The Vercel project uses the Next.js framework preset. `COINGECKO_PRO_API_KEY` is stored as a sensitive production environment variable; it is never sent to the browser. `SOLANA_RPC_URL` is optional and defaults to Solana's public mainnet RPC endpoint. Vercel Authentication is disabled for signed-out public access. No paid database or background worker is configured.
 
@@ -19,7 +19,7 @@ The [hackathon access terms](https://superteam.fun/earn/listing/long-tail-analyt
 
 GitHub-to-Vercel repository connection currently fails for this account, so a Git push alone does not publish a new Vercel build. Keep the deployed commit and Vercel deployment ID together in this document.
 
-The current release passed six signed-out production API checks against the published OpenAPI schemas and the full investor and developer browser journey after deployment. The live mint assessment returned a finalized Solana observation through the strict account parser.
+The previous release passed six signed-out production API checks against the published OpenAPI schemas and the full investor and developer browser journey. The current release passed a signed-out OpenAI PreStocks assessment check: verified identity, issuer-stated absence of direct ownership, voting and distributions, unresolved binding conversion terms, the issuer product-page source, and a finalized Solana slot. The only release change was this reviewed registry and documentation update.
 
 ## Monitoring
 
