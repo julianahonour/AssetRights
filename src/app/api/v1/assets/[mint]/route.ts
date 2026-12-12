@@ -17,7 +17,7 @@ export async function GET(_request: Request, context: { params: Promise<{ mint: 
     assessmentVersion: assessmentVersionsForAsset(asset.id)[0]?.version ?? null,
     events: eventsForAsset(asset.id),
     evidence: evidence.filter(e => asset.evidence.includes(e.id)),
-    market: marketResult.status === "fulfilled" ? marketResult.value : { status: "unavailable", reason: marketResult.reason.message },
+    market: marketResult.status === "fulfilled" ? { status: "available", coinId: marketResult.value.coinId, retrievedAt: marketResult.value.retrievedAt, source: marketResult.value.source, marketTimestamp: marketResult.value.marketTimestamp } : { status: "unavailable", reason: marketResult.reason.message },
     blockchain: chainResult.status === "fulfilled" ? chainResult.value : { status: "unavailable", reason: chainResult.reason.message },
     generatedAt: new Date().toISOString()
   });

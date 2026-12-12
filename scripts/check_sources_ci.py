@@ -23,7 +23,8 @@ def normalized_hash(body: bytes) -> str:
 
 def check_source(source_id: str, record: dict) -> dict:
     url = record["url"]
-    if source_id != "tessera-terms" or url != "https://terms.tessera.pe/":
+    allowed = {"tessera-terms": "https://terms.tessera.pe/", "tessera-blog": "https://blog.tessera.pe/"}
+    if allowed.get(source_id) != url:
         raise ValueError("Source is not allowlisted")
     request = urllib.request.Request(url, headers={"User-Agent": "AssetRightsResearch/0.1", "Accept": "text/markdown,text/plain,text/html"})
     with urllib.request.urlopen(request, timeout=20) as response:

@@ -428,7 +428,9 @@
               "review_required",
               "window_upcoming",
               "window_open",
-              "window_closed"
+              "window_closed",
+              "eligibility_unresolved",
+              "holder_ineligible"
             ]
           },
           "headline": {
@@ -599,19 +601,9 @@
       "Market": {
         "type": "object",
         "properties": {
-          "priceUsd": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Decimal string; null when unavailable"
-          },
-          "liquidityUsd": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Decimal string; null when unavailable"
+          "status": {
+            "type": "string",
+            "const": "available"
           },
           "coinId": {
             "type": [
@@ -626,9 +618,6 @@
           "source": {
             "type": "string"
           },
-          "classification": {
-            "type": "string"
-          },
           "marketTimestamp": {
             "type": [
               "string",
@@ -637,12 +626,10 @@
           }
         },
         "required": [
-          "priceUsd",
-          "liquidityUsd",
+          "status",
           "coinId",
           "retrievedAt",
           "source",
-          "classification",
           "marketTimestamp"
         ],
         "additionalProperties": false

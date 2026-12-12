@@ -4,5 +4,11 @@
     "normalized_sha256": "b20963e08b8de4e577cfc9dbe63f333407a3c7131c3deaaa84c129a7420b3e8d",
     "observed_at": "2026-12-12T11:45:28.917961+00:00",
     "review_status": "pending_review"
+  },
+  "tessera-blog": {
+    "url": "https://blog.tessera.pe/",
+    "normalized_sha256": "5e3bc427aa1c834f899b7a31e3265b83687e08e937a71806bd2f4244e1c1bfab",
+    "observed_at": "2026-12-12T22:41:54+00:00",
+    "review_status": "index_baseline"
   }
 }

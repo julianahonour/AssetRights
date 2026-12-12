@@ -10,7 +10,7 @@ AssetRights is a read-only intelligence service. It does not sign transactions, 
 | Wallet address | Browser to API and provider | Base58-shaped input validation, HTTPS provider calls, no application persistence, private no-store response | Public address may appear in infrastructure access logs; validation does not prove curve membership |
 | CoinGecko response | External service to server | API key held server-side; exact coin ID conflict check; quote used only when raw balance and decimals match Solana | Provider freshness and coverage can be incomplete |
 | Solana RPC response | External service to server | Finalized mint and token-account reads, HTTPS only, classic SPL and Token-2022 | Public RPC can be unavailable or rate limited; issuer identity is not inferred from account state |
-| Issuer documents | External source to reviewed registry | Fixed allowlist, size limit, redirect rejection, content hash, manual review before rule changes | Source authenticity depends on the issuer-controlled domain and review; baseline hash is pending full version review |
+| Issuer documents and blog index | External source to reviewed registry | Fixed allowlist, size limit, redirect rejection, content hash, manual review before rule changes | Source authenticity depends on the issuer-controlled domain and review; baseline hashes are change detectors, not proof of legal meaning |
 | Holder-action rule | Reviewed evidence to public assessment | Deterministic prerequisites; no deadline without verified start | Current issuer event status after 2 December is unresolved |
 
 ## Implemented controls

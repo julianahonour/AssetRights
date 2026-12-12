@@ -5,7 +5,7 @@ Base path: `/api/v1`. All endpoints are read-only JSON and use the same registry
 | Route | Purpose | Main errors |
 | --- | --- | --- |
 | `GET /assets?q=SpaceX` | Search supported assets, including exact mint | 400 long query |
-| `GET /assets/{mint}` | Exact mint assessment with rights, evidence, market and chain status | 404 unsupported mint |
+| `GET /assets/{mint}` | Exact mint assessment with rights, evidence, market coverage metadata and chain status | 404 unsupported mint |
 | `GET /assets/{mint}/events` | Reviewed issuer event history | 404 unsupported mint |
 | `GET /assets/{mint}/versions` | Dated assessment versions | 404 unsupported mint |
 | `GET /wallet/{address}` | Read-only wallet holdings verified through Solana RPC | 400 invalid address; 503 provider failure |
@@ -13,10 +13,10 @@ Base path: `/api/v1`. All endpoints are read-only JSON and use the same registry
 
 Asset identity states: `verified` means an issuer-controlled mint reference was found and cross-checked; `cross_checked` means CoinGecko and Solana agree but issuer mint publication remains pending. Rights use `yes`, `no`, `conditional`, or `unknown`.
 
-Market values are reference information. `retrievedAt` marks AssetRights retrieval, not the market observation time. `marketTimestamp: null` means source freshness is not established. `blockchain.slot` is the finalized Solana context slot. Evidence records include original URL, organization, publication date where known, section, scope, interpretation, limitation, and access date.
+The asset assessment API provides CoinGecko coverage metadata without raw price or liquidity values. In the public application, market values are reference information. `retrievedAt` marks AssetRights retrieval, not the market observation time. `marketTimestamp: null` means source freshness is not established. `blockchain.slot` is the finalized Solana context slot. Evidence records include original URL, organization, publication date where known, section, scope, interpretation, limitation, and access date.
 
 Wallet lookup requests CoinGecko balance pages with 100 records per page, up to 10 pages, and independently reads Solana token accounts. `marketCoverage` is `partial` if CoinGecko reports more holdings than the bounded lookup retrieved. A market quote is used only when CoinGecko's raw balance and decimals equal the finalized Solana balance. `exposureByIssuer` and `exposureByUnderlying` sum quoted reference values with decimal arithmetic; `quotedHoldingCount` identifies incomplete groups. `marketUpdatedAt` comes from CoinGecko's Solana network record and may be null. Wallet addresses are not retained by AssetRights.
 
-The developer page includes a live request. API clients should handle market or blockchain objects with `status: unavailable` without treating an assessment as fully refreshed. CoinGecko commercial API access is server-side and is not proxied.
+The developer page includes a live request. API clients should handle market or blockchain objects with `status: unavailable` without treating an assessment as fully refreshed. CoinGecko commercial API access is server-side and is not proxied. The wallet API returns holding-specific reference values for the first-party experience; broader third-party reuse of CoinGecko-derived data requires a separate licensing determination.
 
 Provider-backed routes currently have a process-local request guard (120 assessments and 30 wallet lookups per minute); HTTP 429 includes `Retry-After: 60`. This guard is not a distributed production rate limit. Wallet responses are `private, no-store`, and CoinGecko wallet calls are not cached by AssetRights.

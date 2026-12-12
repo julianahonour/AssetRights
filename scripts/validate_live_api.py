@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate live local API responses against the published OpenAPI schemas."""
 import json
+import os
 from pathlib import Path
 import urllib.request
 
@@ -8,7 +9,7 @@ from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCUMENT = json.loads((ROOT / "public" / "openapi.json").read_text())
-BASE = "http://localhost:3000"
+BASE = os.environ.get("BASE_URL", "http://localhost:3000").rstrip("/")
 MINT = "TSPXcLV76s6V2zDiZQ18kBfcbnjaE2ZzNT3ga2Pd99v"
 WALLET = "shakRDxyKwaBbduqZTZt8Q4etTALbDLnAANStv9TLH3"
 CHECKS = [

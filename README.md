@@ -29,7 +29,7 @@ In a [Tessera statement published 2 December 2026](https://blog.tessera.pe/posts
 
 ## How CoinGecko API is used
 
-Server-side authenticated requests provide RWA and issuer discovery, exact token market context and Solana wallet balance data. CoinGecko data drives asset identity cross-checks and market context; it does not define contractual rights. The app never sends the API key to the browser. [Live validation details](docs/LIVE_VALIDATION.md) identify all successfully tested route families and the two obsolete IDs that returned 404. Market values are references, not guaranteed proceeds.
+Server-side authenticated requests provide RWA and issuer discovery, exact token market context and Solana wallet balance data. CoinGecko data drives asset identity cross-checks and market context; it does not define contractual rights. The app never sends the API key to the browser. [Live validation details](docs/LIVE_VALIDATION.md) identify all successfully tested route families and the two obsolete IDs that returned 404. Market values are references, not guaranteed proceeds. [Data licensing notes](docs/DATA_LICENSING.md) explain the current API boundary and remaining third-party reuse question.
 
 ## How Solana is used
 
@@ -50,7 +50,7 @@ flowchart LR
   A --> API[Developer API]
 ```
 
-The source-derived registry is separate from live market observations. Unknown, unverified and unavailable states remain explicit. The monitoring UI displays reviewed conditions and two historical events. A daily GitHub Actions check for changes to Tessera's terms is active and its first run passed; a changed hash requires human review before any entitlement rule changes. This check does not itself publish a new assessment. Notifications are not implemented. Watchlists stay in the browser and do not create server subscriptions.
+The source-derived registry is separate from live market observations. Unknown, unverified and unavailable states remain explicit. The monitoring UI displays reviewed conditions and two historical events. Daily GitHub Actions checks for changes to Tessera's terms and blog index are active; a changed hash requires human review before any entitlement rule changes. These checks do not themselves publish a new assessment. Notifications are not implemented. Watchlists stay in the browser and do not create server subscriptions.
 
 ## Run locally
 
@@ -70,7 +70,7 @@ Environment variables:
 | `COINGECKO_PRO_API_KEY` | Server-side authenticated CoinGecko requests |
 | `SOLANA_RPC_URL` | Optional HTTPS mainnet RPC endpoint |
 
-Run `npm test` for deterministic engine checks and `npm run build` for the production build. `scripts/validate_api.py` and `scripts/probe_rpc.py` reproduce read-only provider checks; see [live validation](docs/LIVE_VALIDATION.md). After starting the app, install `requirements-dev.txt` to run `scripts/validate_live_api.py` against the published OpenAPI schemas. Set `BASE_URL=https://assetrights.vercel.app` for production browser checks. The [API reference](docs/API.md), [deployment guide](docs/DEPLOYMENT.md), [implementation plan](docs/IMPLEMENTATION_PLAN.md), and [checkpoint](docs/CHECKPOINT.md) record the current state.
+Run `npm test` for deterministic engine checks and `npm run build` for the production build. `scripts/validate_api.py` and `scripts/probe_rpc.py` reproduce read-only provider checks; see [live validation](docs/LIVE_VALIDATION.md). After starting the app, install `requirements-dev.txt` to run `scripts/validate_live_api.py` against the published OpenAPI schemas. Set `BASE_URL=https://assetrights.vercel.app` for production browser checks. The [entitlement methodology](docs/ENTITLEMENT_RULES.md), [API reference](docs/API.md), [deployment guide](docs/DEPLOYMENT.md), [implementation plan](docs/IMPLEMENTATION_PLAN.md), and [checkpoint](docs/CHECKPOINT.md) record the current state.
 
 ## Coverage and limitations
 
