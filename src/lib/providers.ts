@@ -1,6 +1,7 @@
 import "server-only";
 import { assets, byMint } from "./registry";
 import { formatRawBalance, sumUsd } from "./engine";
+import { parseMintState } from "./solana-mint";
 
 const CG = "https://pro-api.coingecko.com/api/v3";
 const TOKEN_2022 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
@@ -59,10 +60,7 @@ async function rpc(method: string, params: unknown[]) {
 
 export async function mintState(mint: string) {
   const result = await rpc("getAccountInfo", [mint, { encoding: "jsonParsed", commitment: "finalized" }]);
-  const value = result.value;
-  if (!value) return null;
-  const info = value.data?.parsed?.info;
-  return { ownerProgram: value.owner, decimals: info?.decimals ?? null, supplyRaw: info?.supply ?? null, mintAuthority: info?.mintAuthority ?? null, freezeAuthority: info?.freezeAuthority ?? null, extensionTypes: (info?.extensions ?? []).map((x: { extension: string }) => x.extension), slot: result.context.slot, observedAt: new Date().toISOString() };
+  return parseMintState(result, new Date().toISOString());
 }
 
 async function tokenAccounts(address: string) {

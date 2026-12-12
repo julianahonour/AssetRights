@@ -7,6 +7,8 @@
 
 The Vercel project uses the Next.js framework preset. `COINGECKO_PRO_API_KEY` is stored as a sensitive production environment variable; it is never sent to the browser. `SOLANA_RPC_URL` is optional and defaults to Solana's public mainnet RPC endpoint. Vercel Authentication is disabled for signed-out public access. No paid database or background worker is configured.
 
+The [hackathon access terms](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data/) say complimentary Analyst API access ends on 31 December 2026. Continued live market and CoinGecko wallet coverage after that date requires an authorized replacement entitlement. The application reports provider unavailability rather than substituting historical values.
+
 ## Release procedure
 
 1. Run `npm test` and `npm run build` locally.

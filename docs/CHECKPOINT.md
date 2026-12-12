@@ -1,6 +1,6 @@
 # Engineering checkpoint
 
-Updated 2026-12-13 UTC. Branch: `main`; remote: `origin` (`julianahonour/AssetRights`). This is a verified implementation milestone, not the final acceptance gate.
+Updated 2026-12-13 Lagos time (2026-12-12 UTC). Branch: `main`; remote: `origin` (`julianahonour/AssetRights`). This is a verified implementation milestone, not the final acceptance gate.
 
 ## Completed
 
@@ -31,16 +31,19 @@ Updated 2026-12-13 UTC. Branch: `main`; remote: `origin` (`julianahonour/AssetRi
 - Release `5fabf36` was pushed and deployed as `dpl_7jaCM8ygWiyjbHqcXdWpxr5mvtzT`. The full production journey and eight desktop/mobile routes passed with no page errors or horizontal overflow. Actual monitor and Evidence Center screenshots were captured and visually reviewed.
 - Final claim review downgraded the cross-checked OpenAI PreStocks mint to unknown ownership, voting and distribution rights until an issuer-controlled exact-mint source is found. The general issuer disclosure is recorded separately and cannot establish that mint's binding rights. Twelve tests and a live local API assessment passed.
 - Release `d17a08b` was pushed and deployed as `dpl_4RJwVNapU4CaM5kpkyQdEt7kY6a9`. A signed-out production API request confirmed the partial asset now shows unknown rights.
+- Six signed-out production API responses passed OpenAPI schema validation on the current deployment. The full production browser journey passed, including wallet exposure, historical entitlement evidence, cross-origin RightsGate integration, and reduced-motion behavior.
+- The Solana mint adapter now rejects unexpected account owners, non-mint accounts, missing fields and invalid authorities. This change is local pending a new release; TypeScript checks and thirteen mechanism tests passed.
 
 ## Current blockers and next actions
 
 1. Confirm issuer-controlled mint references for Republic OpenAI and PreStocks OpenAI. Tessera T-SpaceX and T-OpenAI were confirmed against official Tessera documentation and finalized RPC authorities; PreStocks SpaceX has an issuer-hosted attestation.
-2. Re-probe issuer detail with discovered ID `republic-tokenized-pre-ipo-assets` and re-resolve SpaceX Republic coin through RWA detail. The inherited candidate slug returned 404.
+2. Keep CoinGecko discovery IDs current. The recovered Republic issuer and SpaceX RWA IDs were re-probed successfully; the obsolete Republic SpaceX coin slug remains excluded from supported assets.
 3. Finish persistent event ingestion, reviewed event records, watchlists, notification decisions, and a production data store. The daily GitHub Actions source checks are operational; they detect drift for human review but do not update the public assessment automatically.
 4. Add API response validation to repeatable integration checks; replace process-local provider request guards with a distributed production limiter; add source freshness, document review workflow, and deployment-grade security controls.
    Confirm licensing scope before inviting third-party reuse of wallet market values; see `docs/DATA_LICENSING.md`.
 5. Complete richer but accessible motion, final responsive review, deployment automation if GitHub integration becomes available, and production audit. Confirm licensing and the exact competition deadline in the submission UI.
 6. Conduct final source/security/product audit, push verified source, and prepare owner review. Official demo production remains blocked pending explicit approval.
+7. Plan for the complimentary CoinGecko Analyst access ending on 31 December 2026; ongoing live provider coverage needs an authorized plan or replacement key.
 
 ## Evidence boundary
 
