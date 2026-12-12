@@ -16,7 +16,9 @@ export default async function ComparePage() {
     ["Instrument", ...pair.map(asset => asset.instrument)],
     ["Direct ownership", ...pair.map(asset => asset.directOwnership)],
     ["Voting", ...pair.map(asset => asset.voting)],
+    ["Distributions", ...pair.map(asset => asset.distributions)],
     ["Holder exit", ...pair.map(asset => asset.redemption)],
+    ["Eligibility and restrictions", ...pair.map(asset => asset.restrictions)],
     ["Identity", ...pair.map(asset => asset.identity === "verified" ? "Issuer mint verified" : "Issuer mint reference pending")],
     ["CoinGecko reference price", ...markets.map(result => result.status === "fulfilled" ? usd(result.value.priceUsd) : "Unavailable")],
     ["Indexed pool reserve", ...markets.map(result => result.status === "fulfilled" ? usd(result.value.liquidityUsd) : "Unavailable")]
@@ -33,6 +35,6 @@ export default async function ComparePage() {
         <tbody>{rows.map(row => <tr key={row[0]}>{row.map((value, index) => <td key={index}>{value}</td>)}</tr>)}</tbody>
       </table>
     </div>
-    <p className="caption">CoinGecko market data was retrieved when this page loaded. Its underlying observation timestamp is unavailable; pool reserve is not guaranteed exit liquidity. No arbitrage, premium, or discount is inferred. Rights evidence: Tessera Terms §2.2 and PreStocks issuer page. Both mints match issuer-controlled references and Solana RPC.</p>
+    <p className="caption">CoinGecko market data was retrieved when this page loaded. Its underlying observation timestamp is unavailable; pool reserve is not guaranteed exit liquidity. No arbitrage, premium, or discount is inferred. Rights evidence: <a href="https://terms.tessera.pe/" target="_blank" rel="noreferrer">Tessera Terms §2.2 ↗</a> and the <a href="https://prestocks.com/spacex" target="_blank" rel="noreferrer">PreStocks issuer page ↗</a>. Both mints match issuer-controlled references and Solana RPC.</p>
   </main>;
 }

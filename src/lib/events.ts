@@ -27,6 +27,19 @@ export type AssessmentVersion = {
 
 export const reviewedEvents: ReviewedEvent[] = [
   {
+    id: "tessera-spacex-no-start-2026-12-02",
+    assetId: "tessera-spacex-tokenized-share",
+    kind: "issuer_progress",
+    happenedAt: "2026-12-02",
+    sourcePublishedAt: "2026-12-02",
+    recordedAt: "2026-12-12",
+    title: "No redemption start announced as of 2 December",
+    summary: "Tessera said the underlying investment was being divested but no Redemption Start Date had been announced as of 2 December. This is a dated statement, not a current-status confirmation.",
+    evidenceIds: ["tessera-spacex-dec2", "tessera-terms"],
+    reviewStatus: "reviewed",
+    conditionEffect: "context_only"
+  },
+  {
     id: "tessera-spacex-divestment-progress-2026-11",
     assetId: "tessera-spacex-tokenized-share",
     kind: "issuer_progress",
@@ -52,9 +65,9 @@ export const assessmentVersions: AssessmentVersion[] = [{
   state: "conditions_unresolved",
   headline: "Redemption conditions have not been verified",
   deadline: null,
-  eventIds: ["tessera-spacex-divestment-progress-2026-11"],
-  evidenceIds: ["tessera-terms", "tessera-mints", "tessera-spacex-update"],
-  note: "Issuer progress is context only. Full divestment, receipt of proceeds, and a Redemption Start Date remain unverified."
+  eventIds: ["tessera-spacex-divestment-progress-2026-11", "tessera-spacex-no-start-2026-12-02"],
+  evidenceIds: ["tessera-terms", "tessera-mints", "tessera-spacex-update", "tessera-spacex-dec2"],
+  note: "Issuer progress is context only. No start had been announced as of 2 December; full divestment, receipt of proceeds, and current status remain unverified."
 }];
 
 export function assessmentVersionsForAsset(assetId: string): AssessmentVersion[] {

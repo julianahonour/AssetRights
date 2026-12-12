@@ -39,6 +39,7 @@ await page.setViewportSize({ width: 1280, height: 800 });
 
 await page.goto('http://localhost:3000/monitor');
 result.noFalseDeadline = await page.getByText('No deadline or open redemption has been verified.', { exact: false }).isVisible();
+result.latestIssuerSource = await page.getByRole('link', { name: 'Read Tessera update' }).getAttribute('href');
 result.watchlistPersists = await page.getByRole('heading', { name: 'Watchlist and monitoring' }).isVisible() && await page.getByRole('link', { name: 'SpaceX PreStocks' }).isVisible();
 
 const response = await page.request.get('http://localhost:3000/api/v1/assets/PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh');
@@ -57,4 +58,4 @@ result.reducedMarquee = await page.locator('.signal-track').evaluate(el => getCo
 
 await browser.close();
 console.log(JSON.stringify(result, null, 2));
-if (!result.exactMintSearch || !result.rightsGate || !result.evidenceVisible || !result.watchlistToggle || !result.watchlistPersists || !result.comparisonMarket || !result.comparisonCaveat || !result.tesseraMintVerified || result.invalidWalletRejected !== 'Invalid Solana wallet address' || result.publicWalletHoldingRows < 1 || !result.walletExposureGroups || !result.walletCoverageVisible || result.mobileWalletOverflow || result.mobileWalletRows !== result.publicWalletHoldingRows || !result.noFalseDeadline || result.api.status !== 200 || !result.api.chainSlot || result.history.event !== 'context_only' || result.history.version !== 'conditions_unresolved' || result.marquee.animation !== 'signal-scroll' || !result.marquee.widthsMatch || result.reducedMarquee !== 'none') process.exitCode = 1;
+if (!result.exactMintSearch || !result.rightsGate || !result.evidenceVisible || !result.watchlistToggle || !result.watchlistPersists || !result.comparisonMarket || !result.comparisonCaveat || !result.tesseraMintVerified || result.invalidWalletRejected !== 'Invalid Solana wallet address' || result.publicWalletHoldingRows < 1 || !result.walletExposureGroups || !result.walletCoverageVisible || result.mobileWalletOverflow || result.mobileWalletRows !== result.publicWalletHoldingRows || !result.noFalseDeadline || result.latestIssuerSource !== 'https://blog.tessera.pe/posts/if-tesla-becomes-spacex' || result.api.status !== 200 || !result.api.chainSlot || result.history.event !== 'context_only' || result.history.version !== 'conditions_unresolved' || result.marquee.animation !== 'signal-scroll' || !result.marquee.widthsMatch || result.reducedMarquee !== 'none') process.exitCode = 1;
