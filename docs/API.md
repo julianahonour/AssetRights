@@ -1,6 +1,6 @@
 # AssetRights API v1
 
-Base path: `/api/v1`. All endpoints are read-only JSON and use the same registry and evaluation code as the public application. This early API has no stability guarantee; version `v1` will preserve response meaning while additive fields may be introduced. No authenticated key is accepted from a client.
+Base path: `/api/v1`. All endpoints are read-only JSON and use the same registry and evaluation code as the public application. [OpenAPI 3.1 schemas](../public/openapi.json) describe requests, responses, and errors. This early API has no stability guarantee; version `v1` will preserve response meaning while additive fields may be introduced. No authenticated key is accepted from a client.
 
 | Route | Purpose | Main errors |
 | --- | --- | --- |
@@ -14,6 +14,8 @@ Base path: `/api/v1`. All endpoints are read-only JSON and use the same registry
 Asset identity states: `verified` means an issuer-controlled mint reference was found and cross-checked; `cross_checked` means CoinGecko and Solana agree but issuer mint publication remains pending. Rights use `yes`, `no`, `conditional`, or `unknown`.
 
 Market values are reference information. `retrievedAt` marks AssetRights retrieval, not the market observation time. `marketTimestamp: null` means source freshness is not established. `blockchain.slot` is the finalized Solana context slot. Evidence records include original URL, organization, publication date where known, section, scope, interpretation, limitation, and access date.
+
+Wallet lookup requests CoinGecko balance pages with 100 records per page, up to 10 pages, and independently reads Solana token accounts. `marketCoverage` is `partial` if CoinGecko reports more holdings than the bounded lookup retrieved. A market quote is used only when CoinGecko's raw balance and decimals equal the finalized Solana balance. `exposureByIssuer` and `exposureByUnderlying` sum quoted reference values with decimal arithmetic; `quotedHoldingCount` identifies incomplete groups. `marketUpdatedAt` comes from CoinGecko's Solana network record and may be null. Wallet addresses are not retained by AssetRights.
 
 The developer page includes a live request. API clients should handle market or blockchain objects with `status: unavailable` without treating an assessment as fully refreshed. CoinGecko commercial API access is server-side and is not proxied.
 

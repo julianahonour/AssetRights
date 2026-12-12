@@ -1,6 +1,68 @@
 "use client";
+
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-type Holding={assetId:string;mint:string;identity:string;balance:string;referenceValueUsd:string|null};
-type Result={address:string;holdings:Holding[];unrecognizedMintCount:number;observedAt:string;note:string};
-export default function WalletPage(){const [address,setAddress]=useState("");const [result,setResult]=useState<Result|null>(null);const [error,setError]=useState("");const [loading,setLoading]=useState(false);async function submit(e:FormEvent){e.preventDefault();setLoading(true);setError("");setResult(null);try{const res=await fetch(`/api/v1/wallet/${encodeURIComponent(address.trim())}`);const data=await res.json();if(!res.ok)throw new Error(data.error||"Wallet lookup failed");setResult(data)}catch(e){setError(e instanceof Error?e.message:"Wallet lookup failed")}finally{setLoading(false)}}return <main className="workspace wrap"><div className="page-header"><div className="kicker">WALLET INTELLIGENCE / READ ONLY</div><h1>Your holdings, in context.</h1><p>Enter a public Solana wallet address. AssetRights checks token accounts on Solana and matches supported mints to issuer rights. No connection, signature or account is required.</p></div><form className="search" onSubmit={submit}><input value={address} onChange={e=>setAddress(e.target.value)} placeholder="Solana public wallet address" aria-label="Solana public wallet address" required/><button disabled={loading}>{loading?"Checking…":"Check wallet"}</button></form><p className="caption">Public example: <button type="button" className="inline-button" onClick={()=>setAddress("shakRDxyKwaBbduqZTZt8Q4etTALbDLnAANStv9TLH3")}>Use a verified public address</button>. Its observed holdings are small and may change; AssetRights does not own this wallet.</p>{error&&<p className="form-error" role="alert">{error}</p>}{result&&<div className="results"><div className="card"><h2>Supported holdings</h2>{result.holdings.length?result.holdings.map(h=><div className="asset-row" key={h.mint}><div><Link href={`/assets/${h.assetId}`}><strong>{h.assetId.replaceAll("-"," ")}</strong></Link><small className="mono">{h.mint}</small></div><span>{h.balance} tokens</span><span>{h.referenceValueUsd?`$${h.referenceValueUsd}`:"Market quote unavailable"}</span><span className={`status ${h.identity!=="verified"?"partial":""}`}>{h.identity}</span></div>):<div className="empty">No supported holdings found in this wallet. This does not mean the wallet is empty.</div>}<p className="caption">{result.unrecognizedMintCount} other mint(s) have no AssetRights assessment. Checked {result.observedAt.slice(0,16)} UTC. {result.note}</p></div></div>}</main>}
+
+type Holding = { assetId: string; mint: string; identity: string; balance: string; referenceValueUsd: string | null };
+type Exposure = { name: string; holdingCount: number; quotedHoldingCount: number; referenceValueUsd: string | null };
+type Result = {
+  address: string;
+  holdings: Holding[];
+  exposureByIssuer: Exposure[];
+  exposureByUnderlying: Exposure[];
+  unrecognizedMintCount: number;
+  observedAt: string;
+  marketUpdatedAt: string | null;
+  marketCoverage: "complete" | "partial";
+  note: string;
+};
+
+function ExposureGroup({ title, rows }: { title: string; rows: Exposure[] }) {
+  return <section className="card"><h2>{title}</h2>{rows.map(row => <div className="asset-row" key={row.name}>
+    <strong>{row.name}</strong>
+    <span>{row.holdingCount} holding{row.holdingCount === 1 ? "" : "s"}</span>
+    <span>{row.referenceValueUsd === null ? "Market quote unavailable" : `$${row.referenceValueUsd}`}</span>
+    <span className="caption">{row.quotedHoldingCount}/{row.holdingCount} quoted</span>
+  </div>)}</section>;
+}
+
+export default function WalletPage() {
+  const [address, setAddress] = useState("");
+  const [result, setResult] = useState<Result | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setLoading(true);
+    setError("");
+    setResult(null);
+    try {
+      const response = await fetch(`/api/v1/wallet/${encodeURIComponent(address.trim())}`);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Wallet lookup failed");
+      setResult(data);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Wallet lookup failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+  return <main className="workspace wrap">
+    <div className="page-header"><div className="kicker">WALLET INTELLIGENCE / READ ONLY</div><h1>Your holdings, in context.</h1><p>Enter a public Solana wallet address. AssetRights checks token accounts on Solana and matches supported mints to issuer rights. No connection, signature or account is required.</p></div>
+    <form className="search" onSubmit={submit}><input value={address} onChange={event => setAddress(event.target.value)} placeholder="Solana public wallet address" aria-label="Solana public wallet address" required/><button disabled={loading}>{loading ? "Checking…" : "Check wallet"}</button></form>
+    <p className="caption">Public example: <button type="button" className="inline-button" onClick={() => setAddress("shakRDxyKwaBbduqZTZt8Q4etTALbDLnAANStv9TLH3")}>Use a verified public address</button>. Its observed holdings are small and may change; AssetRights does not own this wallet.</p>
+    {error && <p className="form-error" role="alert">{error}</p>}
+    {result && <div className="results">
+      <section className="card"><h2>Supported holdings</h2>
+        {result.holdings.length ? result.holdings.map(holding => <div className="asset-row" key={holding.mint}>
+          <div><Link href={`/assets/${holding.assetId}`}><strong>{holding.assetId.replaceAll("-", " ")}</strong></Link><small className="mono">{holding.mint}</small></div>
+          <span>{holding.balance} tokens</span>
+          <span>{holding.referenceValueUsd === null ? "Market quote unavailable" : `$${holding.referenceValueUsd}`}</span>
+          <span className={`status ${holding.identity !== "verified" ? "partial" : ""}`}>{holding.identity}</span>
+        </div>) : <div className="empty">No supported holdings found in this wallet. This does not mean the wallet is empty.</div>}
+        <p className="caption">{result.unrecognizedMintCount} other mint(s) have no AssetRights assessment. Checked {result.observedAt.slice(0, 16)} UTC. CoinGecko quote coverage: {result.marketCoverage}{result.marketUpdatedAt ? `; source updated ${result.marketUpdatedAt}` : ""}. {result.note}</p>
+      </section>
+      {result.holdings.length > 0 && <><ExposureGroup title="Exposure by underlying" rows={result.exposureByUnderlying}/><ExposureGroup title="Exposure by issuer" rows={result.exposureByIssuer}/></>}
+    </div>}
+  </main>;
+}

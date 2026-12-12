@@ -48,7 +48,7 @@ flowchart LR
   A --> API[Developer API]
 ```
 
-The source-derived registry is separate from live market observations. Unknown, unverified and unavailable states remain explicit. The monitoring UI displays reviewed conditions and a historical event; persistent document polling and notifications are not yet operational. Watchlists stay in the browser and do not create server subscriptions.
+The source-derived registry is separate from live market observations. Unknown, unverified and unavailable states remain explicit. The monitoring UI displays reviewed conditions and a historical event. A daily GitHub Actions check for changes to Tessera's terms is prepared but will only run after the workflow is pushed; a changed hash requires human review before any entitlement rule changes. Notifications are not implemented. Watchlists stay in the browser and do not create server subscriptions.
 
 ## Run locally
 
@@ -74,7 +74,7 @@ Run `npm test` for deterministic engine checks and `npm run build` for the produ
 
 Five current CoinGecko-listed Solana representations are in the registry: PreStocks SpaceX, Tessera SpaceX, Tessera OpenAI, Republic OpenAI and PreStocks OpenAI. The two Tessera mints and PreStocks SpaceX have issuer-controlled mint references. Rights coverage varies by issuer; unknown means evidence is insufficient. The old Republic SpaceX listing is excluded because its provisional CoinGecko ID returned 404 and the current SpaceX RWA response did not list it.
 
-Wallet searches are read-only and are not stored by this application. Public RPCs and CoinGecko can fail, rate-limit or return partial coverage. The app omits wallet market values when the CoinGecko balance snapshot does not match the RPC amount. No persistent monitoring, notifications, production deployment or official demonstration is claimed yet. The README will gain a live link after deployment verification.
+Wallet searches are read-only and are not stored by this application. Public RPCs and CoinGecko can fail, rate-limit or return partial coverage. The app omits wallet market values when the CoinGecko balance snapshot does not match the RPC amount, and labels quote coverage when pagination is incomplete. Persistent event monitoring, notifications, production deployment and an official demonstration are not claimed yet. The README will gain a live link after deployment verification.
 
 ## License and attribution
 

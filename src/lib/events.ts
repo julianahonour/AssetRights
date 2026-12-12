@@ -1,5 +1,3 @@
-import { assets, evidence } from "./registry";
-import { evaluate } from "./engine";
 
 export type ReviewedEvent = {
   id: string;
@@ -47,21 +45,18 @@ export function eventsForAsset(assetId: string): ReviewedEvent[] {
   return reviewedEvents.filter(event => event.assetId === assetId).sort((a,b) => b.happenedAt.localeCompare(a.happenedAt));
 }
 
+export const assessmentVersions: AssessmentVersion[] = [{
+  version: "2026-12-12.1",
+  assetId: "tessera-spacex-tokenized-share",
+  assessedAt: "2026-12-12",
+  state: "conditions_unresolved",
+  headline: "Redemption conditions have not been verified",
+  deadline: null,
+  eventIds: ["tessera-spacex-divestment-progress-2026-11"],
+  evidenceIds: ["tessera-terms", "tessera-mints", "tessera-spacex-update"],
+  note: "Issuer progress is context only. Full divestment, receipt of proceeds, and a Redemption Start Date remain unverified."
+}];
+
 export function assessmentVersionsForAsset(assetId: string): AssessmentVersion[] {
-  const asset = assets.find(item => item.id === assetId);
-  if (!asset) return [];
-  const events = eventsForAsset(assetId);
-  const snapshotAt = "2026-12-12";
-  const current = evaluate(asset, null, new Date());
-  return [{
-    version: "2026-12-12.1",
-    assetId,
-    assessedAt: snapshotAt,
-    state: current.state,
-    headline: current.headline,
-    deadline: current.deadline,
-    eventIds: events.map(event => event.id),
-    evidenceIds: [...new Set([...asset.evidence, ...events.flatMap(event => event.evidenceIds)])].filter(id => evidence.some(source => source.id === id)),
-    note: events.length ? "Issuer progress is context only; qualifying conditions remain unverified." : "No qualifying issuer event has been reviewed."
-  }];
+  return assessmentVersions.filter(version => version.assetId === assetId).sort((a, b) => b.assessedAt.localeCompare(a.assessedAt));
 }

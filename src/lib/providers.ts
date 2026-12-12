@@ -1,6 +1,6 @@
 import "server-only";
 import { assets, byMint } from "./registry";
-import { formatRawBalance } from "./engine";
+import { formatRawBalance, sumUsd } from "./engine";
 
 const CG = "https://pro-api.coingecko.com/api/v3";
 const TOKEN_2022 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
@@ -24,7 +24,27 @@ export async function marketForMint(mint: string) {
 }
 
 type CGBalance = { address: string; balance_raw: string; decimals: number; price_usd: string | null; value_usd: string | null; coingecko_coin_id: string | null };
-type CGBalances = { data?: { attributes?: { balances?: CGBalance[]; networks?: { network: string; last_updated_at: string }[] } } };
+type CGBalances = { data?: { attributes?: { total_holdings?: number; balances?: CGBalance[]; networks?: { network: string; last_updated_at: string }[] } } };
+
+async function walletMarketBalances(address: string) {
+  const pageSize = 100;
+  const maximumPages = 10;
+  const balances: CGBalance[] = [];
+  let reportedHoldings: number | null = null;
+  let sourceUpdatedAt: string | null = null;
+  for (let page = 1; page <= maximumPages; page++) {
+    const result = await coingecko(`/onchain/wallets/${address}/balances?networks=solana&per_page=${pageSize}&page=${page}`, "none") as CGBalances;
+    const attributes = result.data?.attributes;
+    if (!attributes || !Array.isArray(attributes.balances)) throw new Error("CoinGecko wallet response is incomplete");
+    if (page === 1) {
+      reportedHoldings = Number.isInteger(attributes.total_holdings) ? attributes.total_holdings! : null;
+      sourceUpdatedAt = attributes.networks?.find(network => network.network === "solana")?.last_updated_at ?? null;
+    }
+    balances.push(...attributes.balances.filter(balance => balance.address));
+    if (attributes.balances.length < pageSize || (reportedHoldings !== null && balances.length >= reportedHoldings)) break;
+  }
+  return { balances, reportedHoldings, sourceUpdatedAt, complete: reportedHoldings !== null ? balances.length >= reportedHoldings : balances.length < maximumPages * pageSize };
+}
 
 async function rpc(method: string, params: unknown[]) {
   const endpoint = process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com";
@@ -64,10 +84,10 @@ async function tokenAccounts(address: string) {
 export async function walletExposure(address: string) {
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address)) throw new Error("Invalid Solana wallet address");
   const [cg, chain] = await Promise.all([
-    coingecko(`/onchain/wallets/${address}/balances?networks=solana`, "none") as Promise<CGBalances>,
+    walletMarketBalances(address),
     tokenAccounts(address)
   ]);
-  const cgByMint = new Map((cg.data?.attributes?.balances ?? []).filter(x => x.address).map(x => [x.address, x]));
+  const cgByMint = new Map(cg.balances.map(x => [x.address, x]));
   const holdings = assets.map(asset => {
     const account = chain.get(asset.mint);
     const raw = account?.raw ?? 0n;
@@ -75,6 +95,11 @@ export async function walletExposure(address: string) {
     const quoteMatches = quote?.balance_raw === raw.toString() && quote?.decimals === account?.decimals;
     return { assetId: asset.id, mint: asset.mint, identity: asset.identity, amountRaw: raw.toString(), balance: formatRawBalance(raw.toString(), account?.decimals ?? 0), priceUsd: quoteMatches ? quote?.price_usd ?? null : null, referenceValueUsd: quoteMatches ? quote?.value_usd ?? null : null, quoteAvailable: quoteMatches };
   }).filter(x => BigInt(x.amountRaw) > 0n);
+  const exposure = (dimension: "issuer" | "underlying") => [...new Set(holdings.map(holding => byMint(holding.mint)![dimension]))].map(name => {
+    const matching = holdings.filter(holding => byMint(holding.mint)![dimension] === name);
+    const quoted = matching.flatMap(holding => holding.referenceValueUsd === null ? [] : [holding.referenceValueUsd]);
+    return { name, holdingCount: matching.length, quotedHoldingCount: quoted.length, referenceValueUsd: quoted.length ? sumUsd(quoted) : null };
+  });
   const unrecognized = [...chain.keys()].filter(mint => !byMint(mint)).length;
-  return { address, holdings, unrecognizedMintCount: unrecognized, observedAt: new Date().toISOString(), marketSource: "CoinGecko", balanceSource: "Solana mainnet RPC", note: "Reference market values are not executable proceeds or legal claim values." };
+  return { address, holdings, exposureByIssuer: exposure("issuer"), exposureByUnderlying: exposure("underlying"), unrecognizedMintCount: unrecognized, observedAt: new Date().toISOString(), marketUpdatedAt: cg.sourceUpdatedAt, marketCoverage: cg.complete ? "complete" : "partial", marketSource: "CoinGecko", balanceSource: "Solana mainnet RPC", note: "Reference market values are not executable proceeds or legal claim values. Group totals include quoted holdings only." };
 }

@@ -31,3 +31,15 @@ export function formatRawBalance(raw: string, decimals: number): string {
   if (!decimals) return digits;
   return `${digits.slice(0, -decimals)}.${digits.slice(-decimals).replace(/0+$/, "") || "0"}`;
 }
+
+export function sumUsd(values: string[]): string {
+  const scale = 18;
+  const total = values.reduce((sum, value) => {
+    if (!/^\d+(?:\.\d{1,18})?$/.test(value)) throw new Error("Invalid market value");
+    const [whole, fraction = ""] = value.split(".");
+    return sum + BigInt(whole) * 10n ** BigInt(scale) + BigInt(fraction.padEnd(scale, "0"));
+  }, 0n);
+  const whole = total / 10n ** BigInt(scale);
+  const fraction = (total % 10n ** BigInt(scale)).toString().padStart(scale, "0").replace(/0+$/, "");
+  return fraction ? `${whole}.${fraction}` : whole.toString();
+}

@@ -1,12 +1,1029 @@
 {
   "openapi": "3.1.0",
-  "info": { "title": "AssetRights API", "version": "1.0.0", "description": "Read-only rights and entitlement intelligence for supported Solana tokenized assets." },
+  "info": {
+    "title": "AssetRights API",
+    "version": "1.0.0",
+    "description": "Read-only, exact-mint rights and entitlement intelligence for supported Solana tokenized assets. CoinGecko values are reference information, not executable proceeds."
+  },
   "paths": {
-    "/api/v1/assets": { "get": { "summary": "Search supported assets", "parameters": [{ "in": "query", "name": "q", "schema": { "type": "string", "maxLength": 100 } }], "responses": { "200": { "description": "Matching assets" }, "400": { "description": "Invalid query" } } } },
-    "/api/v1/assets/{mint}": { "get": { "summary": "Exact-mint rights assessment", "parameters": [{ "in": "path", "name": "mint", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Assessment, reviewed events, evidence, market and blockchain observation" }, "404": { "description": "Unsupported mint" }, "429": { "description": "Provider request guard exceeded" } } } },
-    "/api/v1/assets/{mint}/events": { "get": { "summary": "Reviewed asset event history", "parameters": [{ "in": "path", "name": "mint", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Dated and source-linked event records" }, "404": { "description": "Unsupported mint" } } } },
-    "/api/v1/assets/{mint}/versions": { "get": { "summary": "Assessment version history", "parameters": [{ "in": "path", "name": "mint", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Reviewed assessment snapshots" }, "404": { "description": "Unsupported mint" } } } },
-    "/api/v1/wallet/{address}": { "get": { "summary": "Read-only supported wallet holdings", "parameters": [{ "in": "path", "name": "address", "required": true, "schema": { "type": "string", "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$" } }], "responses": { "200": { "description": "Solana-verified balances and available CoinGecko reference values" }, "400": { "description": "Invalid address" }, "429": { "description": "Provider request guard exceeded" }, "503": { "description": "Provider unavailable" } } } },
-    "/api/v1/evidence": { "get": { "summary": "Public source register", "responses": { "200": { "description": "Research and issuer evidence" } } } }
+    "/api/v1/assets": {
+      "get": {
+        "operationId": "searchAssets",
+        "summary": "Discover supported assets",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Registry matches with exact mints",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetSearch"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assets/{mint}": {
+      "get": {
+        "operationId": "assessAsset",
+        "summary": "Assess an exact Solana mint",
+        "parameters": [
+          {
+            "name": "mint",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Exact Solana mint address"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rights, entitlement status, evidence and live provider observations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetAssessment"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown exact mint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request guard exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assets/{mint}/events": {
+      "get": {
+        "operationId": "getAssetEvents",
+        "summary": "Read reviewed event records",
+        "parameters": [
+          {
+            "name": "mint",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Exact Solana mint address"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reviewed issuer events",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventList"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown exact mint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assets/{mint}/versions": {
+      "get": {
+        "operationId": "getAssessmentVersions",
+        "summary": "Read recorded assessment versions",
+        "parameters": [
+          {
+            "name": "mint",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Exact Solana mint address"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recorded assessment versions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionList"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown exact mint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet/{address}": {
+      "get": {
+        "operationId": "getWalletExposure",
+        "summary": "Verify read-only wallet holdings",
+        "parameters": [
+          {
+            "name": "address",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Solana balances and matching CoinGecko reference quotes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Wallet"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request guard exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Provider unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evidence": {
+      "get": {
+        "operationId": "listEvidence",
+        "summary": "List cited research and issuer sources",
+        "responses": {
+          "200": {
+            "description": "Public source register",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceList"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "mint": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "Asset": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "underlying": {
+            "type": "string"
+          },
+          "issuer": {
+            "type": "string"
+          },
+          "mint": {
+            "type": "string"
+          },
+          "identity": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "cross_checked",
+              "candidate"
+            ]
+          },
+          "instrument": {
+            "type": "string"
+          },
+          "directOwnership": {
+            "$ref": "#/components/schemas/Right"
+          },
+          "voting": {
+            "$ref": "#/components/schemas/Right"
+          },
+          "distributions": {
+            "$ref": "#/components/schemas/Right"
+          },
+          "redemption": {
+            "type": "string"
+          },
+          "restrictions": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rule": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "symbol",
+          "underlying",
+          "issuer",
+          "mint",
+          "identity",
+          "instrument",
+          "directOwnership",
+          "voting",
+          "distributions",
+          "redemption",
+          "restrictions",
+          "evidence"
+        ],
+        "additionalProperties": false
+      },
+      "Right": {
+        "type": "string",
+        "enum": [
+          "yes",
+          "no",
+          "conditional",
+          "unknown"
+        ]
+      },
+      "Evidence": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "organization": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "published": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "section": {
+            "type": "string"
+          },
+          "accessed": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "interpretation": {
+            "type": "string"
+          },
+          "limitation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "organization",
+          "title",
+          "published",
+          "url",
+          "section",
+          "accessed",
+          "scope",
+          "interpretation"
+        ],
+        "additionalProperties": false
+      },
+      "Assessment": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "no_verified_action",
+              "conditions_unresolved",
+              "evidence_conflicting",
+              "review_required",
+              "window_upcoming",
+              "window_open",
+              "window_closed"
+            ]
+          },
+          "headline": {
+            "type": "string"
+          },
+          "action": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deadline": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "assessedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "state",
+          "headline",
+          "action",
+          "deadline",
+          "evidenceIds",
+          "missing",
+          "assessedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Event": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "assetId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "issuer_progress",
+              "redemption_start",
+              "document_revision"
+            ]
+          },
+          "happenedAt": {
+            "type": "string"
+          },
+          "sourcePublishedAt": {
+            "type": "string"
+          },
+          "recordedAt": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reviewStatus": {
+            "type": "string",
+            "enum": [
+              "reviewed",
+              "pending_review"
+            ]
+          },
+          "conditionEffect": {
+            "type": "string",
+            "enum": [
+              "context_only",
+              "satisfies_condition",
+              "conflicting"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "assetId",
+          "kind",
+          "happenedAt",
+          "sourcePublishedAt",
+          "recordedAt",
+          "title",
+          "summary",
+          "evidenceIds",
+          "reviewStatus",
+          "conditionEffect"
+        ],
+        "additionalProperties": false
+      },
+      "AssessmentVersion": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "assetId": {
+            "type": "string"
+          },
+          "assessedAt": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "headline": {
+            "type": "string"
+          },
+          "deadline": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "eventIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "assetId",
+          "assessedAt",
+          "state",
+          "headline",
+          "deadline",
+          "eventIds",
+          "evidenceIds",
+          "note"
+        ],
+        "additionalProperties": false
+      },
+      "Market": {
+        "type": "object",
+        "properties": {
+          "priceUsd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Decimal string; null when unavailable"
+          },
+          "liquidityUsd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Decimal string; null when unavailable"
+          },
+          "coinId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "retrievedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string"
+          },
+          "classification": {
+            "type": "string"
+          },
+          "marketTimestamp": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "priceUsd",
+          "liquidityUsd",
+          "coinId",
+          "retrievedAt",
+          "source",
+          "classification",
+          "marketTimestamp"
+        ],
+        "additionalProperties": false
+      },
+      "Blockchain": {
+        "type": "object",
+        "properties": {
+          "ownerProgram": {
+            "type": "string"
+          },
+          "decimals": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "supplyRaw": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mintAuthority": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "freezeAuthority": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "extensionTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "slot": {
+            "type": "integer"
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "ownerProgram",
+          "decimals",
+          "supplyRaw",
+          "mintAuthority",
+          "freezeAuthority",
+          "extensionTypes",
+          "slot",
+          "observedAt"
+        ],
+        "additionalProperties": false
+      },
+      "ProviderUnavailable": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "unavailable"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "AssetSearch": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Asset"
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "data",
+          "count",
+          "generatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "AssetAssessment": {
+        "type": "object",
+        "properties": {
+          "asset": {
+            "$ref": "#/components/schemas/Asset"
+          },
+          "assessment": {
+            "$ref": "#/components/schemas/Assessment"
+          },
+          "assessmentVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            }
+          },
+          "market": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Market"
+              },
+              {
+                "$ref": "#/components/schemas/ProviderUnavailable"
+              }
+            ]
+          },
+          "blockchain": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Blockchain"
+              },
+              {
+                "$ref": "#/components/schemas/ProviderUnavailable"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "asset",
+          "assessment",
+          "assessmentVersion",
+          "events",
+          "evidence",
+          "market",
+          "blockchain",
+          "generatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "EventList": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            }
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "assetId",
+          "data",
+          "generatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "VersionList": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssessmentVersion"
+            }
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "assetId",
+          "data",
+          "generatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "EvidenceList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            }
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "data",
+          "generatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Holding": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "mint": {
+            "type": "string"
+          },
+          "identity": {
+            "type": "string"
+          },
+          "amountRaw": {
+            "type": "string"
+          },
+          "balance": {
+            "type": "string"
+          },
+          "priceUsd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Decimal string; null when unavailable"
+          },
+          "referenceValueUsd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Decimal string; null when unavailable"
+          },
+          "quoteAvailable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "assetId",
+          "mint",
+          "identity",
+          "amountRaw",
+          "balance",
+          "priceUsd",
+          "referenceValueUsd",
+          "quoteAvailable"
+        ],
+        "additionalProperties": false
+      },
+      "Exposure": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "holdingCount": {
+            "type": "integer"
+          },
+          "quotedHoldingCount": {
+            "type": "integer"
+          },
+          "referenceValueUsd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Decimal string; null when unavailable"
+          }
+        },
+        "required": [
+          "name",
+          "holdingCount",
+          "quotedHoldingCount",
+          "referenceValueUsd"
+        ],
+        "additionalProperties": false
+      },
+      "Wallet": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "holdings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Holding"
+            }
+          },
+          "exposureByIssuer": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Exposure"
+            }
+          },
+          "exposureByUnderlying": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Exposure"
+            }
+          },
+          "unrecognizedMintCount": {
+            "type": "integer"
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "marketUpdatedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "marketCoverage": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial"
+            ]
+          },
+          "marketSource": {
+            "type": "string"
+          },
+          "balanceSource": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "address",
+          "holdings",
+          "exposureByIssuer",
+          "exposureByUnderlying",
+          "unrecognizedMintCount",
+          "observedAt",
+          "marketUpdatedAt",
+          "marketCoverage",
+          "marketSource",
+          "balanceSource",
+          "note"
+        ],
+        "additionalProperties": false
+      }
+    }
   }
 }

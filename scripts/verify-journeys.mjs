@@ -29,7 +29,13 @@ result.invalidWalletRejected = await page.locator('.form-error').textContent();
 await page.getByRole('button', { name: 'Use a verified public address' }).click();
 await page.getByRole('button', { name: 'Check wallet' }).click();
 await page.getByRole('heading', { name: 'Supported holdings' }).waitFor({ timeout: 45000 });
-result.publicWalletHoldingRows = await page.locator('.results .asset-row').count();
+result.publicWalletHoldingRows = await page.locator('.results .card').first().locator('.asset-row').count();
+result.walletExposureGroups = await page.getByRole('heading', { name: 'Exposure by underlying' }).isVisible() && await page.getByRole('heading', { name: 'Exposure by issuer' }).isVisible();
+result.walletCoverageVisible = await page.getByText('CoinGecko quote coverage:', { exact: false }).isVisible();
+await page.setViewportSize({ width: 390, height: 844 });
+result.mobileWalletOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+result.mobileWalletRows = await page.locator('.results .card').first().locator('.asset-row').count();
+await page.setViewportSize({ width: 1280, height: 800 });
 
 await page.goto('http://localhost:3000/monitor');
 result.noFalseDeadline = await page.getByText('No deadline or open redemption has been verified.', { exact: false }).isVisible();
@@ -51,4 +57,4 @@ result.reducedMarquee = await page.locator('.signal-track').evaluate(el => getCo
 
 await browser.close();
 console.log(JSON.stringify(result, null, 2));
-if (!result.exactMintSearch || !result.rightsGate || !result.evidenceVisible || !result.watchlistToggle || !result.watchlistPersists || !result.comparisonMarket || !result.comparisonCaveat || !result.tesseraMintVerified || result.invalidWalletRejected !== 'Invalid Solana wallet address' || result.publicWalletHoldingRows < 1 || !result.noFalseDeadline || result.api.status !== 200 || !result.api.chainSlot || result.history.event !== 'context_only' || result.history.version !== 'conditions_unresolved' || result.marquee.animation !== 'signal-scroll' || !result.marquee.widthsMatch || result.reducedMarquee !== 'none') process.exitCode = 1;
+if (!result.exactMintSearch || !result.rightsGate || !result.evidenceVisible || !result.watchlistToggle || !result.watchlistPersists || !result.comparisonMarket || !result.comparisonCaveat || !result.tesseraMintVerified || result.invalidWalletRejected !== 'Invalid Solana wallet address' || result.publicWalletHoldingRows < 1 || !result.walletExposureGroups || !result.walletCoverageVisible || result.mobileWalletOverflow || result.mobileWalletRows !== result.publicWalletHoldingRows || !result.noFalseDeadline || result.api.status !== 200 || !result.api.chainSlot || result.history.event !== 'context_only' || result.history.version !== 'conditions_unresolved' || result.marquee.animation !== 'signal-scroll' || !result.marquee.widthsMatch || result.reducedMarquee !== 'none') process.exitCode = 1;
