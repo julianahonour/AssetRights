@@ -29,7 +29,8 @@ Updated 2026-12-13 UTC. Branch: `main`; remote: `origin` (`julianahonour/AssetRi
 - Release `7b6c55f` was pushed and deployed as `dpl_DwJ6AozksZV5fFxyQ2axc8ZXRHjD`. The signed-out production browser journey passed, including the working RightsGate component and a cross-origin exact-mint disclosure request.
 - Expanded the Evidence Center with a linked T-SpaceX assessment trace and downloadable event/version records. The monitor now shows both reviewed historical statements and the recorded assessment version. Eleven tests, build, browser journeys, and eight desktop/mobile routes passed locally.
 - Release `5fabf36` was pushed and deployed as `dpl_7jaCM8ygWiyjbHqcXdWpxr5mvtzT`. The full production journey and eight desktop/mobile routes passed with no page errors or horizontal overflow. Actual monitor and Evidence Center screenshots were captured and visually reviewed.
-- Final claim review downgraded the cross-checked OpenAI PreStocks mint to unknown ownership, voting and distribution rights until an issuer-controlled exact-mint source is found. The general issuer disclosure is recorded separately and cannot establish that mint's binding rights. Twelve tests and a live local API assessment passed; this correction awaits commit and deployment.
+- Final claim review downgraded the cross-checked OpenAI PreStocks mint to unknown ownership, voting and distribution rights until an issuer-controlled exact-mint source is found. The general issuer disclosure is recorded separately and cannot establish that mint's binding rights. Twelve tests and a live local API assessment passed.
+- Release `d17a08b` was pushed and deployed as `dpl_4RJwVNapU4CaM5kpkyQdEt7kY6a9`. A signed-out production API request confirmed the partial asset now shows unknown rights.
 
 ## Current blockers and next actions
 

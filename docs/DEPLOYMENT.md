@@ -2,8 +2,8 @@
 
 - Production application: https://assetrights.vercel.app
 - Vercel project: `assetrights`
-- Verified deployment: `dpl_7jaCM8ygWiyjbHqcXdWpxr5mvtzT`, 13 December 2026 UTC
-- Source commit: `5fabf36` on `main`
+- Verified deployment: `dpl_4RJwVNapU4CaM5kpkyQdEt7kY6a9`, 12 December 2026 UTC
+- Source commit: `d17a08b` on `main`
 
 The Vercel project uses the Next.js framework preset. `COINGECKO_PRO_API_KEY` is stored as a sensitive production environment variable; it is never sent to the browser. `SOLANA_RPC_URL` is optional and defaults to Solana's public mainnet RPC endpoint. Vercel Authentication is disabled for signed-out public access. No paid database or background worker is configured.
 
