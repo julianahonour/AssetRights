@@ -18,7 +18,7 @@ The public application currently uses exact mint token data and wallet balances 
 
 `evidence/rpc_probe.json`: all six candidate mint accounts returned on mainnet with Token-2022 as owner. OpenAI Republic has 2 decimals; OpenAI Tessera 9; OpenAI PreStocks 9; SpaceX Republic candidate 2; SpaceX PreStocks 9; SpaceX Tessera 9. The historical block request in the inherited probe was unrelated to AssetRights and failed due to transaction version support, not mint verification.
 
-The PreStocks SpaceX mint appears in its issuer-hosted 17 June 2026 attestation. Tessera's [official on-chain programs document](https://docs.tessera.pe/technicals/on-chain-programs) identifies both T-SpaceX and T-OpenAI mints. Both Tessera mint and freeze authorities in that document match the finalized RPC observations. These three identities are marked verified. Republic OpenAI and PreStocks OpenAI still lack reviewed issuer-controlled mint references.
+The PreStocks SpaceX mint appears in its issuer-hosted 17 June 2026 attestation. The [PreStocks OpenAI product page](https://prestocks.com/openai) links its exact mint to a Solana explorer and carries the issuer's product rights disclaimer; the address matches CoinGecko and the finalized RPC observation. Tessera's [official on-chain programs document](https://docs.tessera.pe/technicals/on-chain-programs) identifies both T-SpaceX and T-OpenAI mints. Both Tessera mint and freeze authorities in that document match the finalized RPC observations. These four identities are marked verified. Republic OpenAI still lacks a reviewed issuer-controlled mint reference.
 
 ## End-to-end check
 
@@ -28,6 +28,6 @@ On 12 December 2026 UTC, six signed-out production API responses passed validati
 
 ## Remaining validation
 
-Issuer-controlled mint references for Republic OpenAI and PreStocks OpenAI, current Tessera redemption notices, PreStocks binding conversion terms, global API rate limiting, source freshness, licensing for third-party redistribution, and persistent reviewed event storage remain open. The public deployment and current first-party wallet quote path have been verified; neither establishes comprehensive market coverage.
+An issuer-controlled mint reference for Republic OpenAI, current Tessera redemption notices, PreStocks binding conversion terms, global API rate limiting, source freshness, licensing for third-party redistribution, and persistent reviewed event storage remain open. The public deployment and current first-party wallet quote path have been verified; neither establishes comprehensive market coverage.
 
 Tessera's [25 November update](https://blog.tessera.pe/posts/the-gate-moved) says T-SpaceX divestment was underway and no start date had been announced as of 26 November. This historical statement is displayed in the product with its date and limitation. It does not verify completion or proceeds receipt.

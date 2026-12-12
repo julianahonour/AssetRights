@@ -23,5 +23,6 @@ Labels: **P** = issuer/platform primary statement or official docs; **T** = thir
 | S21 | L | `npm test` | Deterministic entitlement and decimal arithmetic checks | Controlled fixtures, not a live holder action |
 | S22 | P | [Tessera, The Gate Moved](https://blog.tessera.pe/posts/the-gate-moved) | Historical T-SpaceX divestment progress and no start date as of 26 Nov | Issuer statement, not independent proof of proceeds receipt or current status |
 | S23 | P | [Tessera on-chain programs](https://docs.tessera.pe/technicals/on-chain-programs) | Official T-SpaceX and T-OpenAI mint and authority references | Exact accounts matched Solana RPC on 12 Dec; does not verify collateral or eligibility |
+| S24 | P | [PreStocks OpenAI product page](https://prestocks.com/openai) | Product-header Solana mint link and issuer footer rights statement, checked 12 Dec | Identifies the mint and issuer-stated rights; binding OpenAI redemption terms and backing remain unverified |
 
 No credentials, raw authenticated response body, or private wallet material are in this register.
