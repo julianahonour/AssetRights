@@ -23,6 +23,6 @@ The previous release passed six signed-out production API checks against the pub
 
 ## Monitoring
 
-The repository's `Issuer source check` GitHub Actions workflow runs daily at 09:17 UTC and can be triggered manually. It compares the allowlisted Tessera terms and blog index and the PreStocks OpenAI product mint link and rights disclaimer with committed SHA-256 baselines, stores only a metadata artifact, and fails if a source changes or a check fails. A human must inspect and approve relevant changes before updating the baseline, structured rule, or public assessment. The earlier two-source workflow succeeded as run `49037257209` on 12 December 2026; the three-source extension is pending its first CI run.
+The repository's `Issuer source check` GitHub Actions workflow runs daily at 09:17 UTC and can be triggered manually. It compares the allowlisted Tessera terms and blog index and the PreStocks OpenAI product mint link and rights disclaimer with committed SHA-256 baselines, stores only a metadata artifact, and fails if a source changes or a check fails. A human must inspect and approve relevant changes before updating the baseline, structured rule, or public assessment. The three-source workflow succeeded as run `49042148742` on 12 December 2026.
 
 This workflow is a source drift check. It is not a continuous entitlement event feed, notification system, or legal review service. The app's historical events and assessments are published from reviewed source records in the repository.
