@@ -15,7 +15,8 @@ for (const viewport of [{ name: 'desktop', width: 1440, height: 900 }, { name: '
     const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     const overflowElements = horizontalOverflow ? await page.evaluate(() => [...document.querySelectorAll('*')].filter(el => el.getBoundingClientRect().right > innerWidth + 1).slice(0, 8).map(el => `${el.tagName}.${el.className}: ${Math.round(el.getBoundingClientRect().right)}`)) : [];
     results.push({ viewport: viewport.name, route, status: response?.status(), horizontalOverflow, overflowElements, title: await page.title() });
-    if (route === '/' || route === '/assets/spacex-prestocks-2') await page.screenshot({ path: `artifacts/${viewport.name}-${route === '/' ? 'home' : 'assessment'}.png`, fullPage: true });
+    const screenshotName = ({ '/': 'home', '/assets/spacex-prestocks-2': 'assessment', '/monitor': 'monitor', '/evidence': 'evidence', '/developers': 'developers' })[route];
+    if (screenshotName) await page.screenshot({ path: `artifacts/${viewport.name}-${screenshotName}.png`, fullPage: true });
   }
   results.push({ viewport: viewport.name, pageErrors: errors });
   await page.close();
