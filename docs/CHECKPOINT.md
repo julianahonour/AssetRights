@@ -4,7 +4,7 @@ Updated 2026-12-12 UTC. Branch: `main`; remote: `origin` (`julianahonour/AssetRi
 
 ## Completed
 
-- Recovered AssetRights research reports, sanitized probes, source register, research fixtures and reproducible read-only scripts. Rejected RetryLedger implementation was not imported.
+- Recovered AssetRights research reports, sanitized probes, source register, research fixtures and reproducible read-only scripts from the prior workspace.
 - Read official Analytics, Data & Media requirements and the primary SEC, CSA, CoinGecko, and Tessera materials.
 - Isolated prior DNS failure to the command sandbox: CoinGecko HTTPS responds outside it.
 - Ran authenticated CoinGecko probe: 28 HTTP 200 and two HTTP 404 across 30 requests. See `evidence/api_probe.json`.
