@@ -38,6 +38,7 @@ Updated 2026-12-13 UTC. Branch: `main`; remote: `origin` (`julianahonour/AssetRi
 - Wallet holdings now carry the engine's current entitlement state and deadline status, with a direct evidence path in the wallet UI. This is local pending release; no verified Tessera redemption window is asserted.
 - Wallet presentation now uses registry names and rounded reference-value display while retaining exact decimal strings in the API. A mobile visual review found and corrected a shared responsive rule that hid market values and deadline status. Local OpenAPI checks and full desktop/mobile browser journeys passed; dated wallet screenshots were captured from real public holdings.
 - A live wallet review found zero-balance token accounts were included in the unsupported-mint count. The local production API now counts only distinct positive-balance mints; the public example count fell from about 8,867 token-account mints to 826 actually held unsupported mints at the observation time. Screenshots and the OpenAPI description were updated. This correction is pending release.
+- Production deployment `dpl_ABUFyvukpGE9BN2aC28xiyfZTx8U` from commit `45f7db8` confirmed 826 positive-balance unsupported mints and two supported holdings. A subsequent navigation review found OpenAI holdings linked to the SpaceX-only monitor; local browser journeys now verify that each holding links to its own assessment, and OpenAI assessment pages do not link to the SpaceX case. This navigation fix is pending release.
 
 ## Current blockers and next actions
 

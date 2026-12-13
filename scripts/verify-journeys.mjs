@@ -21,6 +21,8 @@ result.comparisonMarket = await page.getByRole('row', { name: /CoinGecko referen
 result.comparisonCaveat = await page.getByText('No arbitrage, premium, or discount is inferred.', { exact: false }).isVisible();
 await page.goto(baseUrl + '/assets/tessera-spacex-tokenized-share');
 result.tesseraMintVerified = await page.getByText('Issuer mint verified', { exact: true }).isVisible();
+await page.goto(baseUrl + '/assets/openai-tessera-pre-ipo');
+result.openaiDoesNotLinkSpaceXMonitor = await page.getByRole('link', { name: 'Inspect condition trace' }).count() === 0;
 
 await page.goto(baseUrl + '/wallet');
 await page.getByRole('textbox', { name: 'Solana public wallet address' }).fill('invalid');
@@ -34,6 +36,7 @@ result.publicWalletHoldingRows = await page.locator('.results .card').first().lo
 result.walletExposureGroups = await page.getByRole('heading', { name: 'Exposure by underlying' }).isVisible() && await page.getByRole('heading', { name: 'Exposure by issuer' }).isVisible();
 result.walletCoverageVisible = await page.getByText('CoinGecko reported-page retrieval:', { exact: false }).isVisible();
 result.walletEntitlementVisible = await page.getByRole('heading', { name: 'Entitlement status for these holdings' }).isVisible() && await page.getByText('Reviewed entitlement rule').isVisible() && await page.getByText('No verified deadline').first().isVisible();
+result.walletEvidenceAssetSpecific = await page.locator('.wallet-entitlement-row').first().getByRole('link', { name: 'Inspect asset evidence' }).getAttribute('href') === '/assets/openai-tessera-pre-ipo';
 await page.setViewportSize({ width: 390, height: 844 });
 result.mobileWalletOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
 result.mobileWalletRows = await page.locator('.results .card').first().locator('.asset-row').count();
@@ -75,4 +78,4 @@ result.reducedMarquee = await page.locator('.signal-track').evaluate(el => getCo
 
 await browser.close();
 console.log(JSON.stringify(result, null, 2));
-if (!result.exactMintSearch || !result.rightsGate || !result.evidenceVisible || !result.watchlistToggle || !result.watchlistPersists || !result.comparisonMarket || !result.comparisonCaveat || !result.tesseraMintVerified || result.invalidWalletRejected !== 'Invalid Solana wallet address' || result.publicWalletHoldingRows < 1 || !result.walletExposureGroups || !result.walletCoverageVisible || !result.walletEntitlementVisible || result.mobileWalletOverflow || result.mobileWalletRows !== result.publicWalletHoldingRows || !result.mobileWalletMarketVisible || !result.mobileWalletDeadlineVisible || !result.noFalseDeadline || result.latestIssuerSource !== 'https://blog.tessera.pe/posts/if-tesla-becomes-spacex' || result.reviewedTimelineEvents !== 2 || !result.assessmentHistoryVisible || !result.evidenceTraceVisible || result.api.status !== 200 || !result.api.chainSlot || result.history.event !== 'context_only' || result.history.version !== 'conditions_unresolved' || !result.crossOriginDisclosure || !result.integrationDisclosure || !result.integrationSources || result.marquee.animation !== 'signal-scroll' || !result.marquee.widthsMatch || result.reducedMarquee !== 'none') process.exitCode = 1;
+if (!result.exactMintSearch || !result.rightsGate || !result.evidenceVisible || !result.watchlistToggle || !result.watchlistPersists || !result.comparisonMarket || !result.comparisonCaveat || !result.tesseraMintVerified || !result.openaiDoesNotLinkSpaceXMonitor || result.invalidWalletRejected !== 'Invalid Solana wallet address' || result.publicWalletHoldingRows < 1 || !result.walletExposureGroups || !result.walletCoverageVisible || !result.walletEntitlementVisible || !result.walletEvidenceAssetSpecific || result.mobileWalletOverflow || result.mobileWalletRows !== result.publicWalletHoldingRows || !result.mobileWalletMarketVisible || !result.mobileWalletDeadlineVisible || !result.noFalseDeadline || result.latestIssuerSource !== 'https://blog.tessera.pe/posts/if-tesla-becomes-spacex' || result.reviewedTimelineEvents !== 2 || !result.assessmentHistoryVisible || !result.evidenceTraceVisible || result.api.status !== 200 || !result.api.chainSlot || result.history.event !== 'context_only' || result.history.version !== 'conditions_unresolved' || !result.crossOriginDisclosure || !result.integrationDisclosure || !result.integrationSources || result.marquee.animation !== 'signal-scroll' || !result.marquee.widthsMatch || result.reducedMarquee !== 'none') process.exitCode = 1;
