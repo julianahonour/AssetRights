@@ -2,12 +2,14 @@
 
 - Production application: https://assetrights.vercel.app
 - Vercel project: `assetrights`
-- Verified deployment: `dpl_6EnhT8nwXWSc4MPSiFFrxGYAHzh2`, 13 December 2026 UTC
-- Source commit: `e900be7` on `main`
+- Verified deployment: `dpl_3UC8zrUza6CmxNP8B6NvAvxPxBUo`, 13 December 2026 UTC
+- Source commit: `8047fdf` on `main`
 
 The Vercel project uses the Next.js framework preset. `COINGECKO_PRO_API_KEY` is stored as a sensitive production environment variable; it is never sent to the browser. `SOLANA_RPC_URL` is optional and defaults to Solana's public mainnet RPC endpoint. Vercel Authentication is disabled for signed-out public access. Neon Free PostgreSQL and one daily Vercel Cron job are configured in production; see [Neon monitoring](NEON_MONITORING.md) for schema, review and verification details.
 
 The Neon backend was deployed from commit `7f25ab1` as `dpl_G6NGQypB8n4re2sBKxRaBBs8jBER`. Production watchlist save, read and deletion and an authenticated source-check invocation succeeded. The motion frontend from commit `a6de229` was deployed as `dpl_CsXh4pu6bMr7TgcxataRiDFwJef2`. Release `e900be7` corrected an asynchronous watchlist loading race and clarified partial asset coverage; the full signed-out production browser journey passed, including a confirmed Neon save and later Monitor-page read. Three completed monitoring runs are recorded, but the historical Vercel invocation metadata required to distinguish an automatic run from manual checks is unavailable on the free tier. No paid add-on was enabled.
+
+Release `8047fdf` added private source text retention and a public document-version view. Neon migration `0003_document_history.sql` applied before deployment. A subsequent authorized production monitor check completed all three issuer sources with zero changes and failures, populated text for all three stored versions, and the public Evidence Center rendered their timestamps and hashes. The production browser journey, six OpenAPI response checks, six-width motion check and 32 route/viewport checks passed. The browser recording at `artifacts/internal-motion-verification.webm` is an ignored local engineering artifact, not a submission demo.
 
 The [hackathon access terms](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data/) say complimentary Analyst API access ends on 31 December 2026. Continued live market and CoinGecko wallet coverage after that date requires an authorized replacement entitlement. The application reports provider unavailability rather than substituting historical values.
 
