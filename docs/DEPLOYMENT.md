@@ -2,8 +2,8 @@
 
 - Production application: https://assetrights.vercel.app
 - Vercel project: `assetrights`
-- Verified deployment: `dpl_FbHXBLGSSWacVttLraAVqwzXKFsT`, 13 December 2026 UTC
-- Source commit: `e97215d` on `main`
+- Verified deployment: `dpl_EZFAgv188CcBDRQictMCaGGWq2Hv`, 13 December 2026 UTC
+- Source commit: `697d987` on `main`
 
 The Vercel project uses the Next.js framework preset. `COINGECKO_PRO_API_KEY` is stored as a sensitive production environment variable; it is never sent to the browser. `SOLANA_RPC_URL` is optional and defaults to Solana's public mainnet RPC endpoint. Vercel Authentication is disabled for signed-out public access. No paid database or background worker is configured.
 
@@ -19,7 +19,7 @@ The [hackathon access terms](https://superteam.fun/earn/listing/long-tail-analyt
 
 GitHub-to-Vercel repository connection currently fails for this account, so a Git push alone does not publish a new Vercel build. Keep the deployed commit and Vercel deployment ID together in this document.
 
-The current release passed the full signed-out production investor and developer browser journey, including keyboard skip navigation, exact-mint search, two genuine public-wallet holdings, asset-specific evidence links, visible mobile market and deadline status, a finalized Solana slot, and reduced-motion behavior. Six live API responses passed the published OpenAPI schemas on the preceding wallet release; the current accessibility change did not alter those schemas. A preceding browser sweep checked 32 route/viewport combinations without page errors or horizontal overflow. The public wallet API reported 826 positive-balance unsupported mints and two supported holdings at a 13 December observation; this count can change.
+The previous release passed the full signed-out production investor and developer browser journey, including keyboard skip navigation, exact-mint search, two genuine public-wallet holdings, asset-specific evidence links, visible mobile market and deadline status, a finalized Solana slot, and reduced-motion behavior. Six live API responses passed the published OpenAPI schemas on the wallet release; the current evidence addition did not alter those schemas. A browser sweep checked 32 route/viewport combinations without page errors or horizontal overflow. The current release passed a signed-out Republic OpenAI API check: its new contextual document appears while identity remains cross-checked and ownership, voting and distributions remain unknown. The public wallet API reported 826 positive-balance unsupported mints and two supported holdings at a 13 December observation; this count can change.
 
 ## Monitoring
 
