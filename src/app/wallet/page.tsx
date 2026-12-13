@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 
-type Holding = { assetId: string; mint: string; identity: string; balance: string; referenceValueUsd: string | null };
+type Holding = { assetId: string; mint: string; identity: string; balance: string; referenceValueUsd: string | null; entitlement: { state: string; headline: string; deadline: string | null; ruleMonitored: boolean } };
 type Exposure = { name: string; holdingCount: number; quotedHoldingCount: number; referenceValueUsd: string | null };
 type Result = {
   address: string;
@@ -62,6 +62,7 @@ export default function WalletPage() {
         </div>) : <div className="empty">No supported holdings found in this wallet. This does not mean the wallet is empty.</div>}
         <p className="caption">{result.unrecognizedMintCount} other mint(s) have no AssetRights assessment. Checked {result.observedAt.slice(0, 16)} UTC. CoinGecko quote coverage: {result.marketCoverage}{result.marketUpdatedAt ? `; source updated ${result.marketUpdatedAt}` : ""}. {result.note}</p>
       </section>
+      {result.holdings.length > 0 && <section className="card"><h2>Entitlement status for these holdings</h2><p className="caption">Each status uses the same source-backed rules as the asset assessment. A monitored rule does not mean an action window is open.</p>{result.holdings.map(holding => <div className="asset-row" key={`entitlement-${holding.mint}`}><div><Link href={`/assets/${holding.assetId}`}><strong>{holding.assetId.replaceAll("-", " ")}</strong></Link><small>{holding.entitlement.ruleMonitored ? "Reviewed entitlement rule" : "Holder-action terms under review"}</small></div><span>{holding.entitlement.headline}</span><span>{holding.entitlement.deadline ? `Deadline ${holding.entitlement.deadline}` : "No verified deadline"}</span><Link href={holding.entitlement.ruleMonitored ? "/monitor" : `/assets/${holding.assetId}`}>Inspect evidence ↗</Link></div>)}</section>}
       {result.holdings.length > 0 && <><ExposureGroup title="Exposure by underlying" rows={result.exposureByUnderlying}/><ExposureGroup title="Exposure by issuer" rows={result.exposureByIssuer}/></>}
     </div>}
   </main>;

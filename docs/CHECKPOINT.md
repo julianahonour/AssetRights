@@ -35,6 +35,7 @@ Updated 2026-12-13 Lagos time (2026-12-12 UTC). Branch: `main`; remote: `origin`
 - Release `c7322da` was pushed and deployed as `dpl_EmgfLANTbW6hUcqiwkdCToc6d3PS`. The Solana mint adapter rejects unexpected account owners, non-mint accounts, missing fields and invalid authorities. TypeScript checks, thirteen mechanism tests, production build, dependency audit, six signed-out production API schema validations and the full browser journey passed.
 - Release `cb134df` was pushed and deployed as `dpl_7U2hNtGrLG26YSNw8fTGBJUz7ewk`. The issuer-controlled OpenAI PreStocks product page points to the same mint seen in CoinGecko and finalized RPC. Its footer states the issuer's ownership, voting and dividend limitations. The signed-out production assessment shows verified identity and issuer-stated rights with binding conversion terms still unresolved. Fourteen tests and build passed.
 - Source-monitoring commit `6943b23` added a semantic fingerprint for the PreStocks OpenAI mint link and rights disclaimer without reacting to page nonce changes. All three allowlisted issuer sources were unchanged on the live check; eight Python research/source tests passed. GitHub Actions run `49042148742` passed on `main`.
+- Wallet holdings now carry the engine's current entitlement state and deadline status, with a direct evidence path in the wallet UI. This is local pending release; no verified Tessera redemption window is asserted.
 
 ## Current blockers and next actions
 

@@ -900,6 +900,9 @@
           },
           "quoteAvailable": {
             "type": "boolean"
+          },
+          "entitlement": {
+            "$ref": "#/components/schemas/HoldingEntitlement"
           }
         },
         "required": [
@@ -910,8 +913,20 @@
           "balance",
           "priceUsd",
           "referenceValueUsd",
-          "quoteAvailable"
+          "quoteAvailable",
+          "entitlement"
         ],
+        "additionalProperties": false
+      },
+      "HoldingEntitlement": {
+        "type": "object",
+        "properties": {
+          "state": { "type": "string" },
+          "headline": { "type": "string" },
+          "deadline": { "type": ["string", "null"] },
+          "ruleMonitored": { "type": "boolean" }
+        },
+        "required": ["state", "headline", "deadline", "ruleMonitored"],
         "additionalProperties": false
       },
       "Exposure": {
