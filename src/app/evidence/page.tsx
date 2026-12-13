@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { assets, evidence } from "@/lib/registry";
 import { assessmentVersionsForAsset, eventsForAsset } from "@/lib/events";
+import { recentSourceVersions } from "@/lib/document-history";
 
-export default function EvidencePage() {
+export const dynamic = "force-dynamic";
+export default async function EvidencePage() {
+  const sourceVersions = await recentSourceVersions();
   const tessera = assets.find(asset => asset.id === "tessera-spacex-tokenized-share")!;
   const events = eventsForAsset(tessera.id);
   const version = assessmentVersionsForAsset(tessera.id)[0];
@@ -17,6 +20,16 @@ export default function EvidencePage() {
       {source.limitation && <p><strong>Limit:</strong> {source.limitation}</p>}
       <a href={source.url} target="_blank" rel="noreferrer">Open original source ↗</a>
     </article>)}</div>
+    <section className="card" style={{ marginTop: 24 }} aria-labelledby="source-versions">
+      <div className="kicker">DOCUMENT MONITOR / VERSION HISTORY</div><h2 id="source-versions">Issuer source observations</h2>
+      <p>Automated checks record source changes for review. A changed page does not establish a new investor right or holder action.</p>
+      {sourceVersions.length ? <div className="source-versions">{sourceVersions.map(version => <article className="timeline-event" key={version.id}>
+        <small>{version.retrievedAt.slice(0, 16).replace("T", " ")} UTC · {version.reviewStatus.replaceAll("_", " ")}</small>
+        <h3>{version.sourceTitle}</h3><p className="mono">SHA-256 {version.hash.slice(0, 16)}…</p>
+        {version.currentExcerpt && <details><summary>Inspect detected text change</summary>{version.previousExcerpt && <p><strong>Previous:</strong> {version.previousExcerpt}</p>}<p><strong>Current:</strong> {version.currentExcerpt}</p><p className="caption">Automated excerpts may include formatting changes and require source review.</p></details>}
+        <a className="text-link" href={version.sourceUrl} target="_blank" rel="noreferrer">Open original issuer source ↗</a>
+      </article>)}</div> : <p className="notice">Document version history is unavailable. Reviewed rights and source links remain accessible above.</p>}
+    </section>
     <section className="card" style={{ marginTop: 24 }} aria-labelledby="assessment-trace">
       <div className="kicker">ASSESSMENT TRACE / T-SPACEX</div><h2 id="assessment-trace">From document to finding</h2>
       <ol className="trace-list">
