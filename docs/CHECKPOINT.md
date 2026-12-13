@@ -1,6 +1,6 @@
 # Engineering checkpoint
 
-Updated 2026-12-13 Lagos time (2026-12-12 UTC). Branch: `main`; remote: `origin` (`julianahonour/AssetRights`). This is a verified implementation milestone, not the final acceptance gate.
+Updated 2026-12-13 UTC. Branch: `main`; remote: `origin` (`julianahonour/AssetRights`). This is a verified implementation milestone, not the final acceptance gate.
 
 ## Completed
 
@@ -36,6 +36,7 @@ Updated 2026-12-13 Lagos time (2026-12-12 UTC). Branch: `main`; remote: `origin`
 - Release `cb134df` was pushed and deployed as `dpl_7U2hNtGrLG26YSNw8fTGBJUz7ewk`. The issuer-controlled OpenAI PreStocks product page points to the same mint seen in CoinGecko and finalized RPC. Its footer states the issuer's ownership, voting and dividend limitations. The signed-out production assessment shows verified identity and issuer-stated rights with binding conversion terms still unresolved. Fourteen tests and build passed.
 - Source-monitoring commit `6943b23` added a semantic fingerprint for the PreStocks OpenAI mint link and rights disclaimer without reacting to page nonce changes. All three allowlisted issuer sources were unchanged on the live check; eight Python research/source tests passed. GitHub Actions run `49042148742` passed on `main`.
 - Wallet holdings now carry the engine's current entitlement state and deadline status, with a direct evidence path in the wallet UI. This is local pending release; no verified Tessera redemption window is asserted.
+- Wallet presentation now uses registry names and rounded reference-value display while retaining exact decimal strings in the API. A mobile visual review found and corrected a shared responsive rule that hid market values and deadline status. Local OpenAPI checks and full desktop/mobile browser journeys passed; dated wallet screenshots were captured from real public holdings.
 
 ## Current blockers and next actions
 

@@ -872,6 +872,9 @@
           "assetId": {
             "type": "string"
           },
+          "name": {
+            "type": "string"
+          },
           "mint": {
             "type": "string"
           },
@@ -907,6 +910,7 @@
         },
         "required": [
           "assetId",
+          "name",
           "mint",
           "identity",
           "amountRaw",

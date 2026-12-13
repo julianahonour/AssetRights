@@ -17,15 +17,21 @@ AssetRights resolves an exact Solana mint, presents reviewed issuer rights, eval
 ## Current workflows
 
 1. **Before purchase:** search an asset, open its RightsGate assessment, inspect sources, and compare SpaceX representations.
-2. **After purchase:** enter a public Solana wallet address and inspect supported balances. No connection or signature is requested.
+2. **After purchase:** enter a public Solana wallet address and inspect supported balances, reference exposure and each holding's entitlement status. No connection or signature is requested.
 3. **When terms matter:** inspect the Tessera condition trace and dated issuer event, then save an asset to a browser-local watchlist. Its terms require full issuer divestment, receipt of proceeds and an announced start before a 90-day burn/claim period. No current open window or deadline has been verified.
 4. **For developers:** request the same assessment at `GET /api/v1/assets/{mint}` and use the working RightsGate disclosure component in a purchase flow.
+
+![Wallet holdings and entitlement status](docs/screenshots/desktop-wallet.png)
+
+Public example wallet captured 13 December 2026 UTC. Holdings and reference values can change.
 
 ## Genuine example
 
 The issuer-hosted [SpaceX PreStocks attestation](https://prestocks.com/documents/spacex-prestocks-attestation-report.pdf) identifies Solana mint `PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh`. Its mint account was read from Solana mainnet and its CoinGecko ID matched. The [PreStocks product page](https://prestocks.com/spacex) says the token provides economic exposure without direct ownership, voting or dividends. Tessera's [binding terms, §2.2](https://terms.tessera.pe/) describe a different, conditional loan participation claim. Tessera's [official mint list](https://docs.tessera.pe/technicals/on-chain-programs) identifies T-SpaceX and T-OpenAI; both mint and freeze authorities matched finalized Solana RPC observations.
 
 In a [Tessera statement published 2 December 2026](https://blog.tessera.pe/posts/if-tesla-becomes-spacex), the issuer said its underlying T-SpaceX investment was being divested and no Redemption Start Date had been announced as of that date. This is a historical issuer update, not proof that the issuer has received proceeds or that redemption is open now.
+
+![Tessera entitlement condition trace](docs/screenshots/desktop-monitor.png)
 
 ## How CoinGecko API is used
 
@@ -50,7 +56,7 @@ flowchart LR
   A --> API[Developer API]
 ```
 
-The source-derived registry is separate from live market observations. Unknown, unverified and unavailable states remain explicit. The monitoring UI displays reviewed conditions and two historical events. Daily GitHub Actions checks for changes to Tessera's terms and blog index are active; a changed hash requires human review before any entitlement rule changes. These checks do not themselves publish a new assessment. Notifications are not implemented. Watchlists stay in the browser and do not create server subscriptions.
+The source-derived registry is separate from live market observations. Unknown, unverified and unavailable states remain explicit. The monitoring UI displays reviewed conditions and two historical events. Daily GitHub Actions checks for changes to Tessera's terms and blog index and the PreStocks OpenAI mint and rights text are active; a changed hash requires human review before any entitlement rule changes. These checks do not themselves publish a new assessment. Notifications are not implemented. Watchlists stay in the browser and do not create server subscriptions.
 
 ## Run locally
 

@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
+import { formatReferenceUsd } from "@/lib/format-market";
 
-type Holding = { assetId: string; mint: string; identity: string; balance: string; referenceValueUsd: string | null; entitlement: { state: string; headline: string; deadline: string | null; ruleMonitored: boolean } };
+type Holding = { assetId: string; name: string; mint: string; identity: string; balance: string; referenceValueUsd: string | null; entitlement: { state: string; headline: string; deadline: string | null; ruleMonitored: boolean } };
 type Exposure = { name: string; holdingCount: number; quotedHoldingCount: number; referenceValueUsd: string | null };
 type Result = {
   address: string;
@@ -18,10 +19,10 @@ type Result = {
 };
 
 function ExposureGroup({ title, rows }: { title: string; rows: Exposure[] }) {
-  return <section className="card"><h2>{title}</h2>{rows.map(row => <div className="asset-row" key={row.name}>
+  return <section className="card"><h2>{title}</h2>{rows.map(row => <div className="asset-row wallet-exposure-row" key={row.name}>
     <strong>{row.name}</strong>
     <span>{row.holdingCount} holding{row.holdingCount === 1 ? "" : "s"}</span>
-    <span>{row.referenceValueUsd === null ? "Market quote unavailable" : `$${row.referenceValueUsd}`}</span>
+    <span>{formatReferenceUsd(row.referenceValueUsd)}</span>
     <span className="caption">{row.quotedHoldingCount}/{row.holdingCount} quoted</span>
   </div>)}</section>;
 }
@@ -54,15 +55,15 @@ export default function WalletPage() {
     {error && <p className="form-error" role="alert">{error}</p>}
     {result && <div className="results">
       <section className="card"><h2>Supported holdings</h2>
-        {result.holdings.length ? result.holdings.map(holding => <div className="asset-row" key={holding.mint}>
-          <div><Link href={`/assets/${holding.assetId}`}><strong>{holding.assetId.replaceAll("-", " ")}</strong></Link><small className="mono">{holding.mint}</small></div>
+        {result.holdings.length ? result.holdings.map(holding => <div className="asset-row wallet-holding-row" key={holding.mint}>
+          <div><Link href={`/assets/${holding.assetId}`}><strong>{holding.name}</strong></Link><small className="mono">{holding.mint}</small></div>
           <span>{holding.balance} tokens</span>
-          <span>{holding.referenceValueUsd === null ? "Market quote unavailable" : `$${holding.referenceValueUsd}`}</span>
+          <span>{formatReferenceUsd(holding.referenceValueUsd)}</span>
           <span className={`status ${holding.identity !== "verified" ? "partial" : ""}`}>{holding.identity}</span>
         </div>) : <div className="empty">No supported holdings found in this wallet. This does not mean the wallet is empty.</div>}
-        <p className="caption">{result.unrecognizedMintCount} other mint(s) have no AssetRights assessment. Checked {result.observedAt.slice(0, 16)} UTC. CoinGecko quote coverage: {result.marketCoverage}{result.marketUpdatedAt ? `; source updated ${result.marketUpdatedAt}` : ""}. {result.note}</p>
+        <p className="caption">{result.unrecognizedMintCount} other mint(s) have no AssetRights assessment. Checked {result.observedAt.slice(0, 16)} UTC. CoinGecko reported-page retrieval: {result.marketCoverage}{result.marketUpdatedAt ? `; source updated ${result.marketUpdatedAt}` : ""}. This does not establish coverage of every Solana token account. {result.note}</p>
       </section>
-      {result.holdings.length > 0 && <section className="card"><h2>Entitlement status for these holdings</h2><p className="caption">Each status uses the same source-backed rules as the asset assessment. A monitored rule does not mean an action window is open.</p>{result.holdings.map(holding => <div className="asset-row" key={`entitlement-${holding.mint}`}><div><Link href={`/assets/${holding.assetId}`}><strong>{holding.assetId.replaceAll("-", " ")}</strong></Link><small>{holding.entitlement.ruleMonitored ? "Reviewed entitlement rule" : "Holder-action terms under review"}</small></div><span>{holding.entitlement.headline}</span><span>{holding.entitlement.deadline ? `Deadline ${holding.entitlement.deadline}` : "No verified deadline"}</span><Link href={holding.entitlement.ruleMonitored ? "/monitor" : `/assets/${holding.assetId}`}>Inspect evidence ↗</Link></div>)}</section>}
+      {result.holdings.length > 0 && <section className="card"><h2>Entitlement status for these holdings</h2><p className="caption">Each status uses the same source-backed rules as the asset assessment. A monitored rule does not mean an action window is open.</p>{result.holdings.map(holding => <div className="asset-row wallet-entitlement-row" key={`entitlement-${holding.mint}`}><div><Link href={`/assets/${holding.assetId}`}><strong>{holding.name}</strong></Link><small>{holding.entitlement.ruleMonitored ? "Reviewed entitlement rule" : "Holder-action terms under review"}</small></div><span>{holding.entitlement.headline}</span><span>{holding.entitlement.deadline ? `Deadline ${holding.entitlement.deadline}` : "No verified deadline"}</span><Link href={holding.entitlement.ruleMonitored ? "/monitor" : `/assets/${holding.assetId}`}>Inspect evidence ↗</Link></div>)}</section>}
       {result.holdings.length > 0 && <><ExposureGroup title="Exposure by underlying" rows={result.exposureByUnderlying}/><ExposureGroup title="Exposure by issuer" rows={result.exposureByIssuer}/></>}
     </div>}
   </main>;

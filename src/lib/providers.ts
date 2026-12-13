@@ -92,7 +92,7 @@ export async function walletExposure(address: string) {
     const quote = cgByMint.get(asset.mint);
     const quoteMatches = quote?.balance_raw === raw.toString() && quote?.decimals === account?.decimals;
     const entitlement = evaluate(asset, null);
-    return { assetId: asset.id, mint: asset.mint, identity: asset.identity, amountRaw: raw.toString(), balance: formatRawBalance(raw.toString(), account?.decimals ?? 0), priceUsd: quoteMatches ? quote?.price_usd ?? null : null, referenceValueUsd: quoteMatches ? quote?.value_usd ?? null : null, quoteAvailable: quoteMatches, entitlement: { state: entitlement.state, headline: entitlement.headline, deadline: entitlement.deadline, ruleMonitored: Boolean(asset.rule) } };
+    return { assetId: asset.id, name: asset.name, mint: asset.mint, identity: asset.identity, amountRaw: raw.toString(), balance: formatRawBalance(raw.toString(), account?.decimals ?? 0), priceUsd: quoteMatches ? quote?.price_usd ?? null : null, referenceValueUsd: quoteMatches ? quote?.value_usd ?? null : null, quoteAvailable: quoteMatches, entitlement: { state: entitlement.state, headline: entitlement.headline, deadline: entitlement.deadline, ruleMonitored: Boolean(asset.rule) } };
   }).filter(x => BigInt(x.amountRaw) > 0n);
   const exposure = (dimension: "issuer" | "underlying") => [...new Set(holdings.map(holding => byMint(holding.mint)![dimension]))].map(name => {
     const matching = holdings.filter(holding => byMint(holding.mint)![dimension] === name);
