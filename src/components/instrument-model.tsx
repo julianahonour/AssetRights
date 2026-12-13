@@ -1,0 +1,151 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+
+type ModelProps = { symbol: string; mint: string; mode: "hero" | "decomposition"; progress?: number; active?: number };
+const layerNames = ["ECONOMIC EXPOSURE", "LEGAL OWNERSHIP", "DISTRIBUTION", "REDEMPTION", "ELIGIBILITY", "EVIDENCE"];
+const materialColors = [0x171d1b, 0x183d2d, 0xd8d0b7, 0x10291f, 0x5b4a2d, 0x141b18];
+
+function roundedPlate(width: number, height: number) {
+  const w = width / 2, h = height / 2, r = 0.16;
+  const shape = new THREE.Shape();
+  shape.moveTo(-w + r, -h);
+  shape.lineTo(w - r, -h); shape.quadraticCurveTo(w, -h, w, -h + r);
+  shape.lineTo(w, h - r); shape.quadraticCurveTo(w, h, w - r, h);
+  shape.lineTo(-w + r, h); shape.quadraticCurveTo(-w, h, -w, h - r);
+  shape.lineTo(-w, -h + r); shape.quadraticCurveTo(-w, -h, -w + r, -h);
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.085, bevelEnabled: true, bevelThickness: 0.028, bevelSize: 0.035, bevelSegments: 3, curveSegments: 8 });
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function layerTexture(index: number, symbol: string, mint: string) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024; canvas.height = 600;
+  const ctx = canvas.getContext("2d")!;
+  const ivory = index === 2;
+  ctx.fillStyle = ivory ? "#d8d0b7" : index === 4 ? "#52442c" : index === 1 ? "#173827" : "#151e1a";
+  ctx.fillRect(0, 0, 1024, 600);
+  ctx.strokeStyle = ivory ? "#8b7852" : "#ad986d";
+  ctx.lineWidth = 2; ctx.strokeRect(34, 34, 956, 532);
+  ctx.lineWidth = 1; ctx.strokeRect(47, 47, 930, 506);
+  ctx.fillStyle = ivory ? "#26362c" : "#d0bc8d";
+  ctx.font = "600 20px Arial";
+  ctx.fillText("ASSET RIGHTS  /  SOLANA", 76, 103);
+  ctx.textAlign = "right";
+  ctx.fillText(String(index + 1).padStart(2, "0") + " / 06", 946, 103);
+  ctx.textAlign = "left";
+  ctx.font = "600 53px Georgia";
+  ctx.fillText(index === 0 ? symbol : layerNames[index], 76, 275);
+  ctx.font = "18px Arial";
+  ctx.fillStyle = ivory ? "#4c5d4e" : "#a2b4a3";
+  ctx.fillText(index === 0 ? mint.slice(0, 17) + "…" + mint.slice(-12) : "A reviewed component of the exact instrument", 78, 314);
+  ctx.strokeStyle = ivory ? "#766d51" : "#708772";
+  ctx.beginPath(); ctx.moveTo(78, 402); ctx.lineTo(946, 402); ctx.stroke();
+  for (let n = 0; n < 6; n++) {
+    ctx.beginPath(); ctx.moveTo(78 + n * 145, 434); ctx.lineTo(163 + n * 145, 434); ctx.stroke();
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+export function InstrumentModel({ symbol, mint, mode, progress = 0, active = 0 }: ModelProps) {
+  const host = useRef<HTMLDivElement>(null);
+  const progressRef = useRef(progress);
+  const activeRef = useRef(active);
+  progressRef.current = progress;
+  activeRef.current = active;
+  useEffect(() => {
+    const element = host.current;
+    if (!element) return;
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
+    } catch { return; }
+    renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia("(max-width: 700px)").matches ? 1.4 : 1.8));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
+    element.appendChild(renderer.domElement);
+    element.classList.add("model-ready");
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(33, 1, 0.1, 100);
+    camera.position.set(4.8, 3.6, 8.7); camera.lookAt(0, 0, 0);
+    const ambient = new THREE.AmbientLight(0xc2d2b8, 1.65); scene.add(ambient);
+    const key = new THREE.SpotLight(0xffe3aa, 105, 24, Math.PI / 4, 0.5, 1.1); key.position.set(-3, 7, 7); scene.add(key);
+    const emerald = new THREE.PointLight(0x51b28c, 37, 14); emerald.position.set(4, -1, 3); scene.add(emerald);
+    const rim = new THREE.PointLight(0xd6be91, 35, 14); rim.position.set(1, 3, -5); scene.add(rim);
+
+    const rig = new THREE.Group(); rig.scale.setScalar(mode === "hero" ? 1 : 0.66); scene.add(rig);
+    const geometry = roundedPlate(5, 3);
+    const plane = new THREE.PlaneGeometry(4.78, 2.77);
+    const plates: THREE.Group[] = [];
+    const materials: THREE.Material[] = [];
+    const textures: THREE.Texture[] = [];
+    for (let i = 0; i < 6; i++) {
+      const plate = new THREE.Group();
+      const bodyMaterial = new THREE.MeshPhysicalMaterial({
+        color: materialColors[i], metalness: i === 2 ? 0.22 : 0.82, roughness: i === 2 ? 0.6 : 0.29,
+        transmission: i === 1 ? 0.18 : 0, transparent: i === 1, thickness: 0.3, clearcoat: 0.65, clearcoatRoughness: 0.22
+      });
+      const mesh = new THREE.Mesh(geometry, bodyMaterial); mesh.castShadow = true; mesh.receiveShadow = true; plate.add(mesh);
+      const texture = layerTexture(i, symbol, mint); textures.push(texture);
+      const faceMaterial = new THREE.MeshPhysicalMaterial({ map: texture, metalness: i === 2 ? 0.1 : 0.3, roughness: i === 2 ? 0.7 : 0.42, side: THREE.DoubleSide, transparent: i === 1, opacity: i === 1 ? 0.88 : 1 });
+      const face = new THREE.Mesh(plane, faceMaterial); face.position.z = 0.12; plate.add(face);
+      const edge = new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 28), new THREE.LineBasicMaterial({ color: i === 4 ? 0xe3c584 : 0x8f845e, transparent: true, opacity: 0.55 })); plate.add(edge);
+      materials.push(bodyMaterial, faceMaterial, edge.material);
+      plate.position.z = (2.5 - i) * 0.12;
+      rig.add(plate); plates.push(plate);
+    }
+    const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 5.1), new THREE.ShadowMaterial({ opacity: 0.2 }));
+    shadowPlane.position.set(0, -2.5, -2); shadowPlane.rotation.x = -Math.PI / 2; shadowPlane.receiveShadow = true; scene.add(shadowPlane);
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    let visible = true, frame = 0, running = false, lastRender = 0;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const observer = new IntersectionObserver(entries => { visible = entries[0]?.isIntersecting ?? false; if (visible && !running) { running = true; draw(); } }, { rootMargin: "180px" });
+    observer.observe(element);
+    const resize = new ResizeObserver(() => {
+      const width = element.clientWidth, height = element.clientHeight;
+      if (!width || !height) return;
+      renderer.setSize(width, height, false); camera.aspect = width / height; camera.updateProjectionMatrix(); renderer.render(scene, camera);
+    });
+    resize.observe(element);
+    const draw = () => {
+      if (!visible) { running = false; return; }
+      const t = performance.now() / 1000;
+      if (!reduced && t - lastRender < 1 / 30) { frame = requestAnimationFrame(draw); return; }
+      lastRender = t;
+      const p = mode === "hero" ? 0.32 : reduced ? 0.45 : progressRef.current;
+      const split = mode === "hero" ? 0.34 : Math.sin(p * Math.PI) * 1.55;
+      plates.forEach((plate, i) => {
+        const depth = 2.5 - i;
+        plate.position.z = depth * (0.13 + split * 0.42);
+        plate.position.y = depth * split;
+        plate.position.x = depth * split * 0.12;
+        plate.rotation.y = depth * split * 0.045;
+        const highlight = mode === "decomposition" && activeRef.current === i ? 1.08 : 1;
+        plate.scale.setScalar(highlight);
+      });
+      rig.rotation.y = -0.25 + (mode === "hero" && !reduced ? Math.sin(t * 0.18) * 0.055 : p * 0.27);
+      rig.rotation.x = -0.1 + (mode === "hero" && !reduced ? Math.sin(t * 0.25) * 0.02 : p * 0.11);
+      camera.position.z = mode === "hero" ? 9.2 - p * 1.2 : 12.3 - p * 0.6; camera.lookAt(0, 0, 0);
+      renderer.render(scene, camera);
+      if (!reduced) frame = requestAnimationFrame(draw);
+      else running = false;
+    };
+    running = true; draw();
+    return () => {
+      cancelAnimationFrame(frame); observer.disconnect(); resize.disconnect();
+      geometry.dispose(); plane.dispose(); textures.forEach(texture => texture.dispose()); materials.forEach(material => material.dispose());
+      rig.traverse(object => { if (object instanceof THREE.LineSegments) object.geometry.dispose(); });
+      shadowPlane.geometry.dispose(); (shadowPlane.material as THREE.Material).dispose();
+      renderer.dispose(); renderer.domElement.remove(); element.classList.remove("model-ready");
+    };
+  }, [symbol, mint, mode]);
+  return <div ref={host} className={`instrument-webgl instrument-webgl-${mode}`} role="img" aria-label={mode === "hero" ? `Layered 3D instrument for ${symbol}` : `Exploded 3D view of the six reviewed layers of ${symbol}`}/>;
+}

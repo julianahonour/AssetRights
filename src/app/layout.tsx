@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "./style.css";
 import "./frontend.css";
+import "./cinematic.css";
 import { MotionController } from "@/components/motion-controller";
 import { BrandMark } from "@/components/brand-mark";
 import { MobileMenu } from "@/components/mobile-menu";

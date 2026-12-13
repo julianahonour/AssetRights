@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 const cached = '/home/angela/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell';
 const baseUrl = process.env.BASE_URL || 'http://localhost:3000';
 const browser = await chromium.launch({ headless: true, ...(existsSync(cached) ? { executablePath: cached } : {}) });
-const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' });
 const result = {};
 
 await page.goto(baseUrl + '/');
@@ -79,13 +79,13 @@ result.integrationDisclosure = await page.getByRole('region', { name: 'RightsGat
 result.integrationSources = await page.getByText('Inspect 3 supporting sources').isVisible();
 
 await page.goto(baseUrl + '/');
-result.marquee = await page.locator('.signal-track').evaluate(el => ({ animation: getComputedStyle(el).animationName, groups: el.children.length, widthsMatch: Math.abs(el.children[0].getBoundingClientRect().width - el.children[1].getBoundingClientRect().width) < 1 }));
+result.marquee = await page.locator('.intelligence-ticker-track').evaluate(el => ({ animation: getComputedStyle(el).animationName, groups: el.children.length, widthsMatch: Math.abs(el.children[0].getBoundingClientRect().width - el.children[1].getBoundingClientRect().width) < 1 }));
 await page.emulateMedia({ reducedMotion: 'reduce' });
 await page.goto(baseUrl + '/');
-result.reducedMotion = await page.locator('.evidence-track').evaluate(el => getComputedStyle(el).animationName);
-result.reducedMarquee = await page.locator('.signal-track').evaluate(el => getComputedStyle(el).animationName);
+result.reducedMotion = await page.locator('.hero-art-glint').evaluate(el => getComputedStyle(el).animationName);
+result.reducedMarquee = await page.locator('.intelligence-ticker-track').evaluate(el => getComputedStyle(el).animationName);
 await page.request.delete(baseUrl + '/api/v1/me/notifications', { headers: { Origin: new URL(baseUrl).origin } });
 
 await browser.close();
 console.log(JSON.stringify(result, null, 2));
-if (!result.skipLinkVisible || !result.skipLinkTargetsMain || !result.exactMintSearch || !result.rightsGate || !result.evidenceVisible || !result.watchlistToggle || !result.watchlistPersists || !result.comparisonMarket || !result.comparisonCaveat || !result.tesseraMintVerified || !result.openaiDoesNotLinkSpaceXMonitor || result.invalidWalletRejected !== 'Invalid Solana wallet address' || result.publicWalletHoldingRows < 1 || !result.walletExposureGroups || !result.walletCoverageVisible || !result.walletEntitlementVisible || !result.walletEvidenceAssetSpecific || result.mobileWalletOverflow || result.mobileWalletRows !== result.publicWalletHoldingRows || !result.mobileWalletMarketVisible || !result.mobileWalletDeadlineVisible || !result.noFalseDeadline || result.latestIssuerSource !== 'https://blog.tessera.pe/posts/if-tesla-becomes-spacex' || result.reviewedTimelineEvents !== 2 || !result.assessmentHistoryVisible || !result.evidenceTraceVisible || result.api.status !== 200 || !result.api.chainSlot || result.history.event !== 'context_only' || result.history.version !== 'conditions_unresolved' || !result.crossOriginDisclosure || !result.integrationDisclosure || !result.integrationSources || result.marquee.animation !== 'signal-scroll' || !result.marquee.widthsMatch || result.reducedMotion !== 'none' || result.reducedMarquee !== 'none') process.exitCode = 1;
+if (!result.skipLinkVisible || !result.skipLinkTargetsMain || !result.exactMintSearch || !result.rightsGate || !result.evidenceVisible || !result.watchlistToggle || !result.watchlistPersists || !result.comparisonMarket || !result.comparisonCaveat || !result.tesseraMintVerified || !result.openaiDoesNotLinkSpaceXMonitor || result.invalidWalletRejected !== 'Invalid Solana wallet address' || result.publicWalletHoldingRows < 1 || !result.walletExposureGroups || !result.walletCoverageVisible || !result.walletEntitlementVisible || !result.walletEvidenceAssetSpecific || result.mobileWalletOverflow || result.mobileWalletRows !== result.publicWalletHoldingRows || !result.mobileWalletMarketVisible || !result.mobileWalletDeadlineVisible || !result.noFalseDeadline || result.latestIssuerSource !== 'https://blog.tessera.pe/posts/if-tesla-becomes-spacex' || result.reviewedTimelineEvents !== 2 || !result.assessmentHistoryVisible || !result.evidenceTraceVisible || result.api.status !== 200 || !result.api.chainSlot || result.history.event !== 'context_only' || result.history.version !== 'conditions_unresolved' || !result.crossOriginDisclosure || !result.integrationDisclosure || !result.integrationSources || result.marquee.animation !== 'cinematic-ticker' || !result.marquee.widthsMatch || result.reducedMotion !== 'none' || result.reducedMarquee !== 'none') process.exitCode = 1;
