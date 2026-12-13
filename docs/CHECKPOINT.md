@@ -57,6 +57,14 @@ Updated 2026-12-13 UTC. Branch: `main`; remote: `origin` (`julianahonour/AssetRi
 
 ## Current blockers and next actions
 
+### Frontend continuation after interruption — 13 December 2026 UTC
+
+- Recovered the clean backend commit `7f25ab1`; production deployment `dpl_G6NGQypB8n4re2sBKxRaBBs8jBER` remained ready on the public alias. The ignored `.env.local` still contained a pooled TLS Neon URL. Database read-only counts confirmed two migrations, three sources, two reviewed events, three document versions, one assessment, and three monitoring runs. No migration or deployment was partially applied.
+- The interrupted operation was a local frontend production build. The uncommitted frontend files were preserved and the build rerun successfully. Nineteen tests and TypeScript checks passed.
+- Implemented the original asset/issuer/evidence graph, scroll-linked investor journey, dated evidence carousel, reviewed-coverage counters, institutional palette, responsive navigation, brand mark, favicon, and social preview. The existing backend and API contracts were preserved.
+- Browser verification at 360, 390, 768, 1280, 1440, and 1920 px found no overflow; the graph selection, two continuous marquees, distinct scroll stages, reduced-motion alternative, and mobile menu passed. A 32 route/viewport sweep passed after one transient local Neon timeout was corrected by falling back to the committed reviewed event and assessment baseline. That fallback change is the only backend file modification during this frontend milestone.
+- The frontend candidate has not yet been deployed. The production app remains the Neon backend checkpoint. Production browser, API, and scheduled cron verification of the frontend candidate remain ahead. Official demo production remains blocked pending owner approval.
+
 ### Neon backend checkpoint — 13 December 2026 UTC
 
 - `.env.local` is Git-ignored. The configured pooled Neon TLS URL passed a read-only connection test; two SQL migrations applied to the direct endpoint derived from that URL. The database contains three registered official sources, two seeded reviewed historical events, one unresolved assessment version, and one reviewed condition definition. No separate direct connection secret is required.

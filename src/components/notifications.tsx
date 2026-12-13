@@ -26,5 +26,5 @@ export function NotificationsPanel() {
   return <><ul className="source-list">{data.length ? data.map(item => {
     const asset = assets.find(a => a.id === item.asset_id);
     return <li key={item.id}><Link href={asset ? `/assets/${asset.id}` : "/monitor"}>{item.title} ↗</Link><small>{asset?.name ?? item.asset_id} · {new Date(item.created_at).toLocaleString()}</small></li>;
-  }) : <li>No reviewed changes for your watched assets.</li>}</ul><button type="button" className="text-link" onClick={deleteData} disabled={busy}>Delete private monitoring data</button></>;
+  }) : <li>No reviewed changes for your watched assets.</li>}</ul><button type="button" className="inline-button" onClick={deleteData} disabled={busy}>Delete private monitoring data</button></>;
 }
