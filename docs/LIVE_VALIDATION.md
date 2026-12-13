@@ -20,6 +20,8 @@ The public application currently uses exact mint token data and wallet balances 
 
 The PreStocks SpaceX mint appears in its issuer-hosted 17 June 2026 attestation. The [PreStocks OpenAI product page](https://prestocks.com/openai) links its exact mint to a Solana explorer and carries the issuer's product rights disclaimer; the address matches CoinGecko and the finalized RPC observation. Tessera's [official on-chain programs document](https://docs.tessera.pe/technicals/on-chain-programs) identifies both T-SpaceX and T-OpenAI mints. Both Tessera mint and freeze authorities in that document match the finalized RPC observations. These four identities are marked verified. Republic OpenAI still lacks a reviewed issuer-controlled mint reference.
 
+The [Bitget preOPAI user confirmation](https://img.bgstatic.com/multiLang/events/preOPAI_User_Confirmation_EN.pdf) describes the Republic contingent payout note and its lack of OpenAI equity, voting and dividend rights, but does not publish a Solana mint. It is recorded as offering context, not as exact-mint rights verification.
+
 ## End-to-end check
 
 The local server and deployed application returned a 200 JSON assessment for mint `PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh` with reviewed evidence, CoinGecko market context and a Solana finalized slot. The public example wallet `shakRDxyKwaBbduqZTZt8Q4etTALbDLnAANStv9TLH3` returned two small supported holdings via Solana RPC. An initial CoinGecko response lacked matching quotes; later paginated requests supplied quote coverage. Reference values are shown only when raw balance and decimals match the chain observation. This is a third-party public address, not an AssetRights-owned account.
