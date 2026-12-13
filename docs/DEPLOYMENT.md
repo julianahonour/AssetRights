@@ -5,7 +5,7 @@
 - Verified deployment: `dpl_BA856oo9XSXgUNnw7g68Uqho5BoD`, 13 December 2026 UTC
 - Source commit: `68af589` on `main`
 
-The Vercel project uses the Next.js framework preset. `COINGECKO_PRO_API_KEY` is stored as a sensitive production environment variable; it is never sent to the browser. `SOLANA_RPC_URL` is optional and defaults to Solana's public mainnet RPC endpoint. Vercel Authentication is disabled for signed-out public access. No paid database or background worker is configured.
+The Vercel project uses the Next.js framework preset. `COINGECKO_PRO_API_KEY` is stored as a sensitive production environment variable; it is never sent to the browser. `SOLANA_RPC_URL` is optional and defaults to Solana's public mainnet RPC endpoint. Vercel Authentication is disabled for signed-out public access. Neon Free PostgreSQL and one daily Vercel Cron job are configured for the next release; see [Neon monitoring](NEON_MONITORING.md) for schema, review and verification details.
 
 The [hackathon access terms](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data/) say complimentary Analyst API access ends on 31 December 2026. Continued live market and CoinGecko wallet coverage after that date requires an authorized replacement entitlement. The application reports provider unavailability rather than substituting historical values.
 

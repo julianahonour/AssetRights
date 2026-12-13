@@ -57,6 +57,16 @@ Updated 2026-12-13 UTC. Branch: `main`; remote: `origin` (`julianahonour/AssetRi
 
 ## Current blockers and next actions
 
+### Neon backend checkpoint — 13 December 2026 UTC
+
+- `.env.local` is Git-ignored. The configured pooled Neon TLS URL passed a read-only connection test; two SQL migrations applied to the direct endpoint derived from that URL. The database contains three registered official sources, two seeded reviewed historical events, one unresolved assessment version, and one reviewed condition definition. No separate direct connection secret is required.
+- The local production server verified a persistent anonymous watchlist across requests, in-app notification retrieval, unsubscribe, and deletion. Two authenticated monitor runs checked all three allowlisted sources successfully. Three initial document versions were stored; the second run created no duplicate change observations. No current holder-action state or deadline changed.
+- Vercel Production has the Neon integration URL and separate sensitive `CRON_SECRET`, `SESSION_SECRET`, and `REVIEW_ADMIN_TOKEN` values. One daily Cron job is declared for 09:17 UTC; its first production invocation and persistence across deployments remain to be verified.
+- Nineteen TypeScript tests and the production build passed. The backend API retains the prior exact-mint disclosure contract; event and version arrays now read reviewed Neon records, with the committed baseline as the fallback if Neon is not configured.
+- Backend files frozen for the presentation redesign: `src/lib/{db,monitoring,persistent-events,viewer-session,engine,events,registry,providers,discovery}.ts`, `src/app/api/**`, `db/migrations/**`, `scripts/{migrate-db,seed-reviewed}.*`, `vercel.json`, and the reviewed evidence records. Presentation work must not silently alter these contracts or findings.
+
+Remaining backend work includes production scheduled-run evidence, document comparison beyond excerpts, a fully reviewed condition-update workflow, and distributed API rate limiting. The frontend redesign may proceed against this tested backend checkpoint while those external and operational checks continue.
+
 1. Confirm an issuer-controlled mint reference for Republic OpenAI. Tessera T-SpaceX and T-OpenAI have official mint documentation; PreStocks SpaceX has an issuer-hosted attestation; PreStocks OpenAI now has an issuer product-page mint link.
 2. Keep CoinGecko discovery IDs current. The recovered Republic issuer and SpaceX RWA IDs were re-probed successfully; the obsolete Republic SpaceX coin slug remains excluded from supported assets.
 3. Finish persistent event ingestion, reviewed event records, watchlists, notification decisions, and a production data store. The daily GitHub Actions source checks are operational; they detect drift for human review but do not update the public assessment automatically.
