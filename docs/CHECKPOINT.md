@@ -37,6 +37,7 @@ Updated 2026-12-13 UTC. Branch: `main`; remote: `origin` (`julianahonour/AssetRi
 - Source-monitoring commit `6943b23` added a semantic fingerprint for the PreStocks OpenAI mint link and rights disclaimer without reacting to page nonce changes. All three allowlisted issuer sources were unchanged on the live check; eight Python research/source tests passed. GitHub Actions run `49042148742` passed on `main`.
 - Wallet holdings now carry the engine's current entitlement state and deadline status, with a direct evidence path in the wallet UI. This is local pending release; no verified Tessera redemption window is asserted.
 - Wallet presentation now uses registry names and rounded reference-value display while retaining exact decimal strings in the API. A mobile visual review found and corrected a shared responsive rule that hid market values and deadline status. Local OpenAPI checks and full desktop/mobile browser journeys passed; dated wallet screenshots were captured from real public holdings.
+- A live wallet review found zero-balance token accounts were included in the unsupported-mint count. The local production API now counts only distinct positive-balance mints; the public example count fell from about 8,867 token-account mints to 826 actually held unsupported mints at the observation time. Screenshots and the OpenAPI description were updated. This correction is pending release.
 
 ## Current blockers and next actions
 

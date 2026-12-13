@@ -99,6 +99,6 @@ export async function walletExposure(address: string) {
     const quoted = matching.flatMap(holding => holding.referenceValueUsd === null ? [] : [holding.referenceValueUsd]);
     return { name, holdingCount: matching.length, quotedHoldingCount: quoted.length, referenceValueUsd: quoted.length ? sumUsd(quoted) : null };
   });
-  const unrecognized = [...chain.keys()].filter(mint => !byMint(mint)).length;
+  const unrecognized = [...chain.entries()].filter(([mint, account]) => account.raw > 0n && !byMint(mint)).length;
   return { address, holdings, exposureByIssuer: exposure("issuer"), exposureByUnderlying: exposure("underlying"), unrecognizedMintCount: unrecognized, observedAt: new Date().toISOString(), marketUpdatedAt: cg.sourceUpdatedAt, marketCoverage: cg.complete ? "complete" : "partial", marketSource: "CoinGecko", balanceSource: "Solana mainnet RPC", note: "Reference market values are not executable proceeds or legal claim values. Group totals include quoted holdings only." };
 }

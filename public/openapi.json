@@ -986,7 +986,8 @@
             }
           },
           "unrecognizedMintCount": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Distinct Solana mints with positive balances and no AssetRights assessment"
           },
           "observedAt": {
             "type": "string",
