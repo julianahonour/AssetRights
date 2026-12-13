@@ -22,6 +22,7 @@ await page.waitForURL('**/assets/spacex-prestocks-2');
 result.rightsGate = await page.getByRole('heading', { name: 'Rights assessment' }).isVisible();
 result.evidenceVisible = await page.getByRole('heading', { name: 'Supporting evidence' }).isVisible();
 await page.getByRole('button', { name: 'Add to watchlist' }).click();
+await page.getByRole('button', { name: 'Remove from watchlist' }).waitFor({ timeout: 15000 });
 result.watchlistToggle = await page.getByRole('button', { name: 'Remove from watchlist' }).isVisible();
 await page.goto(baseUrl + '/compare');
 result.comparisonMarket = await page.getByRole('row', { name: /CoinGecko reference price/ }).isVisible();
@@ -56,6 +57,7 @@ result.noFalseDeadline = await page.getByText('No deadline or open redemption ha
 result.latestIssuerSource = await page.getByRole('link', { name: 'Read Tessera source' }).first().getAttribute('href');
 result.reviewedTimelineEvents = await page.locator('.timeline-event').count();
 result.assessmentHistoryVisible = await page.getByRole('heading', { name: 'Assessment history' }).isVisible();
+await page.getByRole('link', { name: 'SpaceX PreStocks' }).waitFor({ timeout: 15000 });
 result.watchlistPersists = await page.getByRole('heading', { name: 'Watchlist and monitoring' }).isVisible() && await page.getByRole('link', { name: 'SpaceX PreStocks' }).isVisible();
 
 await page.goto(baseUrl + '/evidence');
@@ -80,9 +82,10 @@ await page.goto(baseUrl + '/');
 result.marquee = await page.locator('.signal-track').evaluate(el => ({ animation: getComputedStyle(el).animationName, groups: el.children.length, widthsMatch: Math.abs(el.children[0].getBoundingClientRect().width - el.children[1].getBoundingClientRect().width) < 1 }));
 await page.emulateMedia({ reducedMotion: 'reduce' });
 await page.goto(baseUrl + '/');
-result.reducedMotion = await page.locator('.hero-preview').evaluate(el => getComputedStyle(el).animationDuration);
+result.reducedMotion = await page.locator('.evidence-track').evaluate(el => getComputedStyle(el).animationName);
 result.reducedMarquee = await page.locator('.signal-track').evaluate(el => getComputedStyle(el).animationName);
+await page.request.delete(baseUrl + '/api/v1/me/notifications', { headers: { Origin: new URL(baseUrl).origin } });
 
 await browser.close();
 console.log(JSON.stringify(result, null, 2));
-if (!result.skipLinkVisible || !result.skipLinkTargetsMain || !result.exactMintSearch || !result.rightsGate || !result.evidenceVisible || !result.watchlistToggle || !result.watchlistPersists || !result.comparisonMarket || !result.comparisonCaveat || !result.tesseraMintVerified || !result.openaiDoesNotLinkSpaceXMonitor || result.invalidWalletRejected !== 'Invalid Solana wallet address' || result.publicWalletHoldingRows < 1 || !result.walletExposureGroups || !result.walletCoverageVisible || !result.walletEntitlementVisible || !result.walletEvidenceAssetSpecific || result.mobileWalletOverflow || result.mobileWalletRows !== result.publicWalletHoldingRows || !result.mobileWalletMarketVisible || !result.mobileWalletDeadlineVisible || !result.noFalseDeadline || result.latestIssuerSource !== 'https://blog.tessera.pe/posts/if-tesla-becomes-spacex' || result.reviewedTimelineEvents !== 2 || !result.assessmentHistoryVisible || !result.evidenceTraceVisible || result.api.status !== 200 || !result.api.chainSlot || result.history.event !== 'context_only' || result.history.version !== 'conditions_unresolved' || !result.crossOriginDisclosure || !result.integrationDisclosure || !result.integrationSources || result.marquee.animation !== 'signal-scroll' || !result.marquee.widthsMatch || result.reducedMarquee !== 'none') process.exitCode = 1;
+if (!result.skipLinkVisible || !result.skipLinkTargetsMain || !result.exactMintSearch || !result.rightsGate || !result.evidenceVisible || !result.watchlistToggle || !result.watchlistPersists || !result.comparisonMarket || !result.comparisonCaveat || !result.tesseraMintVerified || !result.openaiDoesNotLinkSpaceXMonitor || result.invalidWalletRejected !== 'Invalid Solana wallet address' || result.publicWalletHoldingRows < 1 || !result.walletExposureGroups || !result.walletCoverageVisible || !result.walletEntitlementVisible || !result.walletEvidenceAssetSpecific || result.mobileWalletOverflow || result.mobileWalletRows !== result.publicWalletHoldingRows || !result.mobileWalletMarketVisible || !result.mobileWalletDeadlineVisible || !result.noFalseDeadline || result.latestIssuerSource !== 'https://blog.tessera.pe/posts/if-tesla-becomes-spacex' || result.reviewedTimelineEvents !== 2 || !result.assessmentHistoryVisible || !result.evidenceTraceVisible || result.api.status !== 200 || !result.api.chainSlot || result.history.event !== 'context_only' || result.history.version !== 'conditions_unresolved' || !result.crossOriginDisclosure || !result.integrationDisclosure || !result.integrationSources || result.marquee.animation !== 'signal-scroll' || !result.marquee.widthsMatch || result.reducedMotion !== 'none' || result.reducedMarquee !== 'none') process.exitCode = 1;

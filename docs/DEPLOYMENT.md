@@ -5,7 +5,9 @@
 - Verified deployment: `dpl_BA856oo9XSXgUNnw7g68Uqho5BoD`, 13 December 2026 UTC
 - Source commit: `68af589` on `main`
 
-The Vercel project uses the Next.js framework preset. `COINGECKO_PRO_API_KEY` is stored as a sensitive production environment variable; it is never sent to the browser. `SOLANA_RPC_URL` is optional and defaults to Solana's public mainnet RPC endpoint. Vercel Authentication is disabled for signed-out public access. Neon Free PostgreSQL and one daily Vercel Cron job are configured for the next release; see [Neon monitoring](NEON_MONITORING.md) for schema, review and verification details.
+The Vercel project uses the Next.js framework preset. `COINGECKO_PRO_API_KEY` is stored as a sensitive production environment variable; it is never sent to the browser. `SOLANA_RPC_URL` is optional and defaults to Solana's public mainnet RPC endpoint. Vercel Authentication is disabled for signed-out public access. Neon Free PostgreSQL and one daily Vercel Cron job are configured in production; see [Neon monitoring](NEON_MONITORING.md) for schema, review and verification details.
+
+The Neon backend was deployed from commit `7f25ab1` as `dpl_G6NGQypB8n4re2sBKxRaBBs8jBER`. Production watchlist save, read and deletion and an authenticated source-check invocation succeeded. The motion frontend from commit `a6de229` was deployed as `dpl_CsXh4pu6bMr7TgcxataRiDFwJef2` on the public alias. Its preview passed motion checks at six widths and the production external RightsGate embed passed from a separate origin. A subsequent production browser journey exposed an asynchronous watchlist loading race; the correction is being verified before the next deployment. The first scheduled cron invocation is still pending.
 
 The [hackathon access terms](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data/) say complimentary Analyst API access ends on 31 December 2026. Continued live market and CoinGecko wallet coverage after that date requires an authorized replacement entitlement. The application reports provider unavailability rather than substituting historical values.
 

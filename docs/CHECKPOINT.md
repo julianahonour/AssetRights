@@ -65,6 +65,13 @@ Updated 2026-12-13 UTC. Branch: `main`; remote: `origin` (`julianahonour/AssetRi
 - Browser verification at 360, 390, 768, 1280, 1440, and 1920 px found no overflow; the graph selection, two continuous marquees, distinct scroll stages, reduced-motion alternative, and mobile menu passed. A 32 route/viewport sweep passed after one transient local Neon timeout was corrected by falling back to the committed reviewed event and assessment baseline. That fallback change is the only backend file modification during this frontend milestone.
 - The frontend candidate has not yet been deployed. The production app remains the Neon backend checkpoint. Production browser, API, and scheduled cron verification of the frontend candidate remain ahead. Official demo production remains blocked pending owner approval.
 
+### Frontend deployment and watchlist correction — 13 December 2026 UTC
+
+- Commit `a6de229` was pushed and preview-deployed as `dpl_AshuKC3yE5u4ZgVzXW2Rg4e2oVh3`; six-width motion verification passed. It was deployed to production as `dpl_CsXh4pu6bMr7TgcxataRiDFwJef2` at the public alias.
+- Production second-origin RightsGate widget, unsupported-mint state, and pre-purchase playground passed. The signed-out investor/developer journey showed genuine CoinGecko market context, finalized Solana mint state, two public example-wallet holdings, unresolved Tessera conditions, and no false deadline.
+- The journey found an asynchronous watchlist race and a stale test selector from the old hero. The watchlist now waits for storage mode before enabling save, displays progress and provider failure, and shows a loading state on the Monitor page. The test waits for the persisted save and later watchlist read. The full local production-mode journey then passed. This correction is not yet in production at this checkpoint.
+- Product completion remains open: only six curated entries, a limited reviewed entitlement case, a source-change review workflow that cannot yet publish reviewed condition updates, no verified email delivery, no observed scheduled Vercel invocation, and further workspace visual and documentation audit work.
+
 ### Neon backend checkpoint — 13 December 2026 UTC
 
 - `.env.local` is Git-ignored. The configured pooled Neon TLS URL passed a read-only connection test; two SQL migrations applied to the direct endpoint derived from that URL. The database contains three registered official sources, two seeded reviewed historical events, one unresolved assessment version, and one reviewed condition definition. No separate direct connection secret is required.

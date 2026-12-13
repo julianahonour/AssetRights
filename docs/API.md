@@ -1,6 +1,6 @@
 # AssetRights API v1
 
-Base path: `/api/v1`. All endpoints are read-only JSON and use the same registry and evaluation code as the public application. [OpenAPI 3.1 schemas](../public/openapi.json) describe requests, responses, and errors. This early API has no stability guarantee; version `v1` will preserve response meaning while additive fields may be introduced. No authenticated key is accepted from a client.
+Base path: `/api/v1`. The public developer endpoints below are read-only JSON and use the same registry and evaluation code as the public application. [OpenAPI 3.1 schemas](../public/openapi.json) describe requests, responses, and errors. This early API has no stability guarantee; version `v1` will preserve response meaning while additive fields may be introduced. No authenticated CoinGecko key is accepted from a client.
 
 | Route | Purpose | Main errors |
 | --- | --- | --- |
@@ -33,3 +33,7 @@ Set or change the `mint` attribute to load another exact asset. An invalid mint 
 The host can set `--rightsgate-ink`, `--rightsgate-surface`, and `--rightsgate-accent` CSS custom properties on the element. Keep sufficient contrast when customizing these values. The widget has compact one-column behavior below 480 px and respects reduced-motion preferences.
 
 Provider-backed routes currently have a process-local request guard (120 assessments and 30 wallet lookups per minute); HTTP 429 includes `Retry-After: 60`. This guard is not a distributed production rate limit. Wallet responses are `private, no-store`, and CoinGecko wallet calls are not cached by AssetRights.
+
+## Private in-app monitoring endpoints
+
+The first-party application also uses `GET`, `POST`, and `DELETE /api/v1/me/watchlist`, plus `GET` and `DELETE /api/v1/me/notifications`. These use a signed, HttpOnly anonymous cookie; POST and DELETE require a same-origin request. Adding a supported asset creates an in-app monitoring subscription, removing it unsubscribes, and deleting notifications erases the private viewer record and all linked watchlists and notices. These endpoints are not the public embeddable RightsGate interface. They return 503 when Neon storage is unavailable. No email delivery is configured.
