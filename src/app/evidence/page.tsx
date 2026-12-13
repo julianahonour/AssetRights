@@ -13,13 +13,11 @@ export default async function EvidencePage() {
   const mintSource = evidence.find(source => source.id === "tessera-mints")!;
   return <main className="workspace wrap">
     <div className="page-header"><div className="kicker">EVIDENCE CENTER / SOURCE REGISTER</div><h1>Every finding has a trail.</h1><p>Research, issuer terms, blockchain observations and market context have different authority. Open the original source before relying on an assessment.</p></div>
-    <div className="evidence-grid">{evidence.map(source => <article className="evidence-card" key={source.id}>
-      <small>{source.organization.toUpperCase()} · {source.published || "DATE NOT STATED"}</small>
-      <h2>{source.title}</h2><p>{source.interpretation}</p>
-      <p><strong>Scope:</strong> {source.scope}<br/><strong>Section:</strong> {source.section}<br/><strong>Accessed:</strong> {source.accessed}</p>
-      {source.limitation && <p><strong>Limit:</strong> {source.limitation}</p>}
-      <a href={source.url} target="_blank" rel="noreferrer">Open original source ↗</a>
-    </article>)}</div>
+    <section className="evidence-ledger" aria-label="Research and issuer source register"><div className="ledger-heading"><span>REGISTER / {evidence.length} SOURCES</span><span>PUBLICATION / ACCESS / SCOPE</span></div>{evidence.map((source,index) => <article className="ledger-entry" key={source.id}>
+      <span className="ledger-number" aria-hidden="true">{String(index+1).padStart(2,"0")}</span>
+      <div className="ledger-main"><span className="kicker">{source.organization}</span><h2>{source.title}</h2><p>{source.interpretation}</p><a className="text-link" href={source.url} target="_blank" rel="noreferrer">Open original source ↗</a></div>
+      <div className="ledger-meta"><dl><div><dt>Published</dt><dd>{source.published || "Not stated"}</dd></div><div><dt>Accessed</dt><dd>{source.accessed}</dd></div><div><dt>Section</dt><dd>{source.section}</dd></div><div><dt>Scope</dt><dd>{source.scope}</dd></div></dl>{source.limitation && <p><strong>Evidence limit</strong><br/>{source.limitation}</p>}</div>
+    </article>)}</section>
     <section className="card" style={{ marginTop: 24 }} aria-labelledby="source-versions">
       <div className="kicker">DOCUMENT MONITOR / VERSION HISTORY</div><h2 id="source-versions">Issuer source observations</h2>
       <p>Automated checks record source changes for review. A changed page does not establish a new investor right or holder action.</p>
