@@ -13,6 +13,7 @@ export default async function ComparePage() {
   const markets = await Promise.allSettled(pair.map(asset => marketForMint(asset.mint)));
   const rows = [
     ["Issuer", ...pair.map(asset => asset.issuer)],
+    ["Legal issuer", ...pair.map(asset => asset.legalIssuer ?? "Issuer structure requires review")],
     ["Instrument", ...pair.map(asset => asset.instrument)],
     ["Direct ownership", ...pair.map(asset => asset.directOwnership)],
     ["Voting", ...pair.map(asset => asset.voting)],

@@ -152,6 +152,7 @@ vite.config.ts.timestamp-*
 .turbo
 artifacts/
 evidence/document_versions/
+evidence/solana_discovery.json
 source_check_report.json
 __pycache__/
 *.pyc

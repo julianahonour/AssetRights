@@ -14,9 +14,10 @@ await page.keyboard.press('Enter');
 result.skipLinkTargetsMain = await page.evaluate(() => location.hash === '#main-content' && document.activeElement?.id === 'main-content');
 
 await page.goto(baseUrl + '/assets');
-await page.getByRole('textbox', { name: 'Search assets' }).fill('PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh');
+await page.getByRole('searchbox', { name: 'Search name, symbol, issuer or exact mint' }).fill('PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh');
+await page.getByRole('button', { name: 'Explore assets' }).click();
 result.exactMintSearch = await page.locator('.asset-row').count() === 1;
-await page.locator('.asset-row').first().click();
+await page.locator('.asset-row').first().getByRole('link').click();
 await page.waitForURL('**/assets/spacex-prestocks-2');
 result.rightsGate = await page.getByRole('heading', { name: 'Rights assessment' }).isVisible();
 result.evidenceVisible = await page.getByRole('heading', { name: 'Supporting evidence' }).isVisible();

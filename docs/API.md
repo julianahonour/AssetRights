@@ -19,4 +19,17 @@ Wallet lookup requests CoinGecko balance pages with 100 records per page, up to 
 
 The developer page includes a live request and a working [RightsGate disclosure component](../src/components/rights-gate-disclosure.tsx) that fetches the same assessment API as the public asset view. An external React application can copy the component and pass `mint` plus `apiBaseUrl="https://assetrights.vercel.app"`; the exact-mint assessment route permits cross-origin read-only requests. This integration presents disclosures without executing a trade. API clients should handle market or blockchain objects with `status: unavailable` without treating an assessment as fully refreshed. CoinGecko commercial API access is server-side and is not proxied. The wallet API returns holding-specific reference values for the first-party experience; broader third-party reuse of CoinGecko-derived data requires a separate licensing determination.
 
+## External RightsGate web component
+
+The standalone [RightsGate widget](../public/rightsgate-widget.js) runs in any browser application without importing AssetRights application state or styling. It accepts an exact Solana mint, fetches `GET /api/v1/assets/{mint}` from the widget script's origin, and renders identity, rights, restrictions, entitlement status and source links in a shadow root. It never requests signatures or executes a purchase. The [integration playground](https://assetrights.vercel.app/rightsgate-integration-example.html) uses the public API to populate token choices and embeds this same script in a sample pre-purchase screen. It is an example application, not a wallet partnership.
+
+```html
+<script defer src="https://assetrights.vercel.app/rightsgate-widget.js"></script>
+<asset-rights-gate mint="PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh"></asset-rights-gate>
+```
+
+Set or change the `mint` attribute to load another exact asset. An invalid mint shows a local validation error; an unsupported mint returns an explicit unsupported state. The widget handles HTTP 429 and provider errors without substituting data. The host site's Content Security Policy must allow the widget script and `connect-src https://assetrights.vercel.app`. The exact-mint assessment API permits cross-origin GET; the wallet API does not opt into cross-origin browser access. Public API response semantics are versioned under `/api/v1`, with additive fields possible. Review the [OpenAPI specification](../public/openapi.json) before integrating.
+
+The host can set `--rightsgate-ink`, `--rightsgate-surface`, and `--rightsgate-accent` CSS custom properties on the element. Keep sufficient contrast when customizing these values. The widget has compact one-column behavior below 480 px and respects reduced-motion preferences.
+
 Provider-backed routes currently have a process-local request guard (120 assessments and 30 wallet lookups per minute); HTTP 429 includes `Retry-After: 60`. This guard is not a distributed production rate limit. Wallet responses are `private, no-store`, and CoinGecko wallet calls are not cached by AssetRights.

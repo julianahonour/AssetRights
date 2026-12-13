@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RightsGate integration example</title>
+  <style>
+    :root{color-scheme:light;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:#101d29;background:#edf0ed}
+    *{box-sizing:border-box}body{margin:0}.shell{max-width:1060px;margin:auto;padding:24px}.brand{font-weight:800;letter-spacing:.06em}
+    header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:14px 0 34px;border-bottom:1px solid #cad2cd}
+    main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:34px;padding:45px 0}
+    h1{font:600 clamp(32px,5vw,50px)/1.08 Georgia,serif;margin:8px 0 16px}.lead{font-size:17px;color:#41545d}
+    label{display:block;font-weight:700;margin:28px 0 8px}select,input,button{font:inherit}select,input{width:100%;padding:12px;border:1px solid #aebcb7;border-radius:8px;background:#fff;color:#101d29}
+    input{margin-top:10px}button{border:0;border-radius:8px;background:#087f70;color:white;padding:13px 18px;font-weight:700;margin-top:22px;cursor:pointer}
+    button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #c28b40;outline-offset:3px}
+    .note{font-size:13px;color:#52636b}.preview-title{font-size:12px;font-weight:750;letter-spacing:.13em;color:#087f70;margin:0 0 10px}
+    .purchase{border:1px dashed #9aacaa;border-radius:10px;padding:16px;margin-top:18px;color:#506068;background:#f5f3ee}
+    @media(max-width:760px){main{grid-template-columns:1fr;gap:22px;padding-top:28px}.shell{padding:16px}}
+  </style>
+  <script defer src="/rightsgate-widget.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header><div class="brand">SAMPLE WALLET APPLICATION</div><a href="/developers">AssetRights developer docs ↗</a></header>
+    <main>
+      <section>
+        <p class="preview-title">PRE-PURCHASE DISCLOSURE EXAMPLE</p>
+        <h1>Inspect rights before a purchase.</h1>
+        <p class="lead">Choose a supported Solana token. This example retrieves its current disclosure from the public AssetRights API and renders the standalone RightsGate web component.</p>
+        <label for="asset">Supported token</label>
+        <select id="asset"><option value="">Loading supported assets…</option></select>
+        <label for="mint">Exact Solana mint</label>
+        <input id="mint" spellcheck="false" autocomplete="off" aria-describedby="mint-help">
+        <p id="mint-help" class="note">You can also enter another mint to see an unsupported or invalid state.</p>
+        <button id="inspect" type="button">Inspect disclosure</button>
+        <p class="note">This is an independent integration example, not a wallet or exchange partnership. It does not request signatures or execute a purchase.</p>
+      </section>
+      <section aria-label="RightsGate integration output">
+        <p class="preview-title">ASSET RIGHTS / EMBEDDED IN THE PURCHASE FLOW</p>
+        <asset-rights-gate id="gate"></asset-rights-gate>
+        <div class="purchase">Illustrative purchase step · disabled in this example. Review the disclosure and issuer sources before using any real service.</div>
+      </section>
+    </main>
+  </div>
+  <script>
+    const choice=document.getElementById('asset');
+    const mint=document.getElementById('mint');
+    const gate=document.getElementById('gate');
+    document.getElementById('inspect').addEventListener('click',()=>gate.setAttribute('mint',mint.value.trim()));
+    choice.addEventListener('change',()=>{mint.value=choice.value;gate.setAttribute('mint',choice.value)});
+    fetch('/api/v1/assets',{credentials:'omit'}).then(async response=>{
+      if(!response.ok)throw Error('Asset list unavailable');
+      return response.json();
+    }).then(({data})=>{
+      choice.replaceChildren();
+      for(const asset of data){const option=document.createElement('option');option.value=asset.mint;option.textContent=`${asset.name} · ${asset.issuer}`;choice.append(option)}
+      if(data.length){mint.value=data[0].mint;gate.setAttribute('mint',data[0].mint)}
+    }).catch(()=>{choice.replaceChildren(new Option('Asset list unavailable',''));gate.setAttribute('mint','')});
+  </script>
+</body>
+</html>

@@ -299,6 +299,9 @@
           "issuer": {
             "type": "string"
           },
+          "legalIssuer": {
+            "type": "string"
+          },
           "mint": {
             "type": "string"
           },
@@ -309,6 +312,9 @@
               "cross_checked",
               "candidate"
             ]
+          },
+          "rightsProfileVersion": {
+            "type": "string"
           },
           "instrument": {
             "type": "string"

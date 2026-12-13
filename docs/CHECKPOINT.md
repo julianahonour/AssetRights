@@ -46,6 +46,14 @@ Updated 2026-12-13 UTC. Branch: `main`; remote: `origin` (`julianahonour/AssetRi
 - Release `95b0731` made the reviewed T-SpaceX event verification state a structured record consumed through one `assessAsset` path by asset, monitor, wallet, landing and API views. The record preserves the distinction between an unverified event and a proven absence. Seventeen mechanism tests, build, the signed-out production browser journey and six API schema checks passed on deployment `dpl_E49QYX5KDsbMFSY55bA89nXMfgDW`.
 - Release `0355ea7` deduplicated overlapping asset and event evidence references. Seventeen mechanism tests and build passed. Deployment `dpl_Ge21XUur7F28YnK1C83epHupoLVR` returned the T-SpaceX assessment with five unique sources, unresolved conditions, no deadline, and a finalized Solana slot. The full signed-out investor/developer production browser journey passed on this deployment.
 
+## Current development candidate — 13 December 2026 UTC
+
+- Recovered the clean `81697ac` repository state and confirmed the reported baseline: 17 mechanism tests and build passed. The separate 26-section premium frontend directive was received in this session; presentation redesign remains after the backend preservation checkpoint.
+- CoinGecko authenticated issuer inventory completed 34 of 34 issuer records, finding 1,433 unique Solana mint listings across 14 issuer families with no duplicate mint in the observation. The full working snapshot is ignored from Git due to redistribution concerns. The server-side explorer now provides bounded search, issuer and coverage filters, pagination, attribution and explicit discovery-only status.
+- Added a standalone RightsGate web component and independent sample pre-purchase page. A browser test from a real second origin confirmed exact-mint disclosure, restrictions and evidence; unsupported mints show an error and the example has no trade execution.
+- Added T-Kalshi from Tessera's official mint register. Finalized Solana slot 480952835 confirmed Token-2022, nine decimals and the published authorities; CoinGecko's exact-mint token ID matched. Tessera's 11 December terms explicitly name KLSH Tessera Issuer Inc.; the 15 June issuer explainer describes the same loan participation structure. The common rights profile is versioned and applied only to the three exact Tessera mints. No Kalshi event or deadline was inferred.
+- Eighteen mechanism tests, build, six local live API schema checks, full local investor/developer browser journey, external RightsGate embed test, and 32 route/viewport checks passed. The 360 px CoinGecko xStocks discovery view showed no overflow. Production release verification is pending.
+
 ## Current blockers and next actions
 
 1. Confirm an issuer-controlled mint reference for Republic OpenAI. Tessera T-SpaceX and T-OpenAI have official mint documentation; PreStocks SpaceX has an issuer-hosted attestation; PreStocks OpenAI now has an issuer product-page mint link.

@@ -19,7 +19,7 @@ AssetRights resolves an exact Solana mint, presents reviewed issuer rights, eval
 1. **Before purchase:** search an asset, open its RightsGate assessment, inspect sources, and compare SpaceX representations.
 2. **After purchase:** enter a public Solana wallet address and inspect supported balances, reference exposure and each holding's entitlement status. No connection or signature is requested.
 3. **When terms matter:** inspect the Tessera condition trace and dated issuer event, then save an asset to a browser-local watchlist. Its terms require full issuer divestment, receipt of proceeds and an announced start before a 90-day burn/claim period. No current open window or deadline has been verified.
-4. **For developers:** request the same assessment at `GET /api/v1/assets/{mint}` and use the working RightsGate disclosure component in a purchase flow.
+4. **For developers:** request the same assessment at `GET /api/v1/assets/{mint}` and embed the [standalone RightsGate widget](https://assetrights.vercel.app/rightsgate-integration-example.html) in a pre-purchase screen.
 
 ![Wallet holdings and entitlement status](docs/screenshots/desktop-wallet.png)
 
@@ -56,7 +56,7 @@ flowchart LR
   A --> API[Developer API]
 ```
 
-The source-derived registry is separate from live market observations. Unknown, unverified and unavailable states remain explicit. The monitoring UI displays reviewed conditions and two historical events. Daily GitHub Actions checks for changes to Tessera's terms and blog index and the PreStocks OpenAI mint and rights text are active; a changed hash requires human review before any entitlement rule changes. These checks do not themselves publish a new assessment. Notifications are not implemented. Watchlists stay in the browser and do not create server subscriptions.
+The source-derived rights registry is separate from CoinGecko's broader Solana discovery inventory and live market observations. Unknown, unverified and unavailable states remain explicit. The monitoring UI displays reviewed conditions and two historical events. Daily GitHub Actions checks for changes to Tessera's terms and blog index and the PreStocks OpenAI mint and rights text are active; a changed hash requires human review before any entitlement rule changes. These checks do not themselves publish a new assessment. Notifications are not implemented. Watchlists stay in the browser and do not create server subscriptions.
 
 ## Run locally
 
@@ -80,7 +80,7 @@ Run `npm test` for deterministic engine checks and `npm run build` for the produ
 
 ## Coverage and limitations
 
-Five current CoinGecko-listed Solana representations are in the registry: PreStocks SpaceX, Tessera SpaceX, Tessera OpenAI, Republic OpenAI and PreStocks OpenAI. The two Tessera mints and both PreStocks mints have issuer-controlled mint references. Rights coverage varies by issuer; unknown means evidence is insufficient. The old Republic SpaceX listing is excluded because its provisional CoinGecko ID returned 404 and the current SpaceX RWA response did not list it.
+Six current CoinGecko-listed Solana representations have reviewed AssetRights profiles: PreStocks SpaceX, Tessera SpaceX, Tessera OpenAI, Tessera Kalshi, Republic OpenAI and PreStocks OpenAI. The three Tessera mints and both PreStocks mints have issuer-controlled mint references. The [Asset Explorer](https://assetrights.vercel.app/assets) also searches a wider server-side CoinGecko catalogue: 1,433 distinct Solana mints appeared in a complete 34-issuer inventory on 13 December 2026, but those additional listings have no inherited rights assessment. [Coverage methodology](docs/COVERAGE.md) distinguishes discovery, blockchain checks, issuer confirmation and reviewed terms. Rights coverage varies by issuer; unknown means evidence is insufficient. The old Republic SpaceX listing is excluded from reviewed assets because its provisional CoinGecko ID returned 404 and the earlier SpaceX RWA response did not list it.
 
 Wallet searches are read-only and are not stored by this application. Public RPCs and CoinGecko can fail, rate-limit or return partial coverage. The app omits wallet market values when the CoinGecko balance snapshot does not match the RPC amount; if CoinGecko is unavailable, Solana-verified holdings and rights remain visible without market values. The public Vercel deployment was verified on 13 December 2026 with live CoinGecko and Solana responses. Persistent event ingestion, notifications and an official demonstration are not claimed. GitHub to Vercel automatic deployment is not connected; production releases currently use the Vercel CLI. See the [security and privacy review](docs/SECURITY.md) for controls and open risks.
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-type AssetSummary = { id: string; name: string; issuer: string; mint: string; identity: string; instrument: string; directOwnership: string; voting: string; distributions: string; redemption: string; restrictions: string };
+type AssetSummary = { id: string; name: string; issuer: string; legalIssuer?: string; mint: string; identity: string; rightsProfileVersion?: string; instrument: string; directOwnership: string; voting: string; distributions: string; redemption: string; restrictions: string };
 type AssessmentSummary = { state: string; headline: string; action: string | null; deadline: string | null };
 type EvidenceSummary = { id: string; organization: string; title: string; url: string; section: string };
 type Disclosure = { asset: AssetSummary; assessment: AssessmentSummary; evidence: EvidenceSummary[] };
@@ -30,6 +30,7 @@ export function RightsGateDisclosure({ mint, apiBaseUrl = "" }: { mint: string; 
     <div className="kicker">RIGHTSGATE / EXACT MINT</div>
     <h3>{asset.name}</h3>
     <p className="caption">{asset.issuer} · {asset.identity} identity · <span className="mono">{asset.mint}</span></p>
+    {asset.legalIssuer && <p><strong>Legal issuer:</strong> {asset.legalIssuer}</p>}
     <p><strong>What it represents:</strong> {asset.instrument}</p>
     <p><strong>Direct ownership:</strong> {asset.directOwnership} · <strong>Voting:</strong> {asset.voting} · <strong>Distributions:</strong> {asset.distributions}</p>
     <p><strong>Holder exit:</strong> {asset.redemption}</p>

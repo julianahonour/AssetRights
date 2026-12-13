@@ -1,9 +1,11 @@
 # CoinGecko data use
 
-Reviewed 12 December 2026 against [CoinGecko's API licensing explanation](https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses), [API terms](https://www.coingecko.com/en/api_terms), and [attribution guide](https://brand.coingecko.com/resources/attribution-guide).
+Reviewed 13 December 2026 against [CoinGecko's API licensing explanation](https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses), [API terms](https://www.coingecko.com/en/api_terms), and [attribution guide](https://brand.coingecko.com/resources/attribution-guide).
 
 AssetRights uses an Analyst API key only on its server. The public product displays CoinGecko reference market values with source attribution. The exact-mint assessment API returns rights, evidence, blockchain observations, and CoinGecko coverage metadata; it omits raw market price and liquidity fields. It does not accept arbitrary CoinGecko paths or reveal the key.
 
 The wallet endpoint serves the first-party read-only wallet experience and currently includes CoinGecko-derived holding reference values. The standard commercial license's redistribution boundary needs confirmation before third parties are invited to reuse those values through the Developer API. Until that is resolved, the documented external integration should use rights and evidence assessments, not wallet market data or raw CoinGecko fields. No unrestricted market data feed or bulk export is offered.
 
 The website footer links the required “Data provided by CoinGecko” attribution to CoinGecko's API page. Prices, liquidity, and wallet reference values are neither executable proceeds nor contractual redemption amounts. Cached market requests refresh after 60 seconds; wallet requests are not cached by AssetRights.
+
+The Asset Explorer now makes bounded server-side issuer requests, caches the inventory for one hour, and displays at most 20 Solana mint listings per page with attribution and explicit “discovery only” status. The full authenticated 1,433-record working snapshot is ignored from Git and is not downloadable from the application. CoinGecko's published guidance permits attributed product display under paid plans but distinguishes dataset distribution and API redistribution, which require separate rights. Confirm the hackathon Analyst entitlement's exact licensing scope before offering a bulk catalogue export or allowing third-party API reuse of the discovery inventory.
