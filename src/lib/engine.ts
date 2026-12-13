@@ -11,7 +11,7 @@ export function assessAsset(asset: Asset, now = new Date()): Assessment {
 }
 
 export function evaluate(asset: Asset, event: EventEvidence | null, now = new Date()): Assessment {
-  const base = { action: null, deadline: null, evidenceIds: [...asset.evidence, ...(event?.evidenceIds ?? [])], missing: [] as string[], assessedAt: now.toISOString() };
+  const base = { action: null, deadline: null, evidenceIds: [...new Set([...asset.evidence, ...(event?.evidenceIds ?? [])])], missing: [] as string[], assessedAt: now.toISOString() };
   if (!asset.rule) return { ...base, state: "review_required", headline: "Holder-action terms require review", missing: ["Reviewed binding entitlement terms"] };
   if (!event) return { ...base, state: "conditions_unresolved", headline: "Redemption conditions have not been verified", missing: ["Issuer divestment", "Issuer receipt of proceeds", "Official Redemption Start Date"] };
   if (event.divestment === "conflicting" || event.proceedsReceived === "conflicting") return { ...base, state: "evidence_conflicting", headline: "Event evidence conflicts" };
