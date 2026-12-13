@@ -1,0 +1,11 @@
+# xStocks coverage investigation
+
+Observed 13 December 2026 UTC. This investigation does not publish an xStock rights assessment or add a holding to curated wallet coverage.
+
+The [issuer's public AAPLx asset API](https://api.xstocks.fi/api/v2/public/assets/AAPLx) returned Apple xStock, ISIN `CH1436219187`, underlying `AAPL`, and Solana mint `XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp`. A server-side authenticated CoinGecko exact-mint request returned HTTP 200 with coin ID `apple-xstock`. Finalized Solana RPC read the same mint at slot `481074266`, with Token-2022 ownership, eight decimals and a `scaledUiAmountConfig` extension. These establish issuer-published mint identity and blockchain state, not collateral sufficiency or investor rights.
+
+The [issuer's multiplier endpoint](https://api.xstocks.fi/api/v2/public/assets/AAPLx/multiplier?network=Solana) returned `currentMultiplier: 1.0038023030588032` at observation time. The parsed Solana extension included that value as its scheduled multiplier with an effective timestamp of 12 November 2026. The [issuer's developer guide](https://docs.xstocks.fi/developers) says Solana raw balances require the multiplier for displayed share exposure. AssetRights' existing wallet formatter has not yet implemented this multiplier. Adding AAPLx to curated wallet holdings before that correction would misstate balances, so it remains in the broader discovery catalogue only.
+
+The [issuer product page](https://assets.backed.fi/products/apple-xstock) calls AAPLx a tracker certificate and identifies Backed Assets (JE) Limited as issuer. The [legal documentation portal](https://assets.backed.fi/legal-documentation) links a base prospectus and product-specific documents. These need clause-level review before publishing an exact-instrument legal-rights profile. The product page's general language is not treated as independent verification of collateral or as a complete redemption assessment.
+
+The same identity and multiplier checks should be applied to each xStock considered for reviewed coverage. A shared issuer profile may be reused only after the applicable base prospectus, supplements and product final terms are established for each exact mint.

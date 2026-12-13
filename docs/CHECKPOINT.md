@@ -1,5 +1,16 @@
 # Engineering checkpoint
 
+## Backend candidate after review workflow — 13 December 2026 UTC
+
+- The prior production release `e3ada49` remains available while the new backend is tested. No existing commit was reset or overwritten.
+- Applied Neon migration `0004_reviewed_assessment_inputs.sql` and idempotently seeded the already reviewed Tessera historical input. A read-only database check found four migrations, one reviewed input, two reviewed historical events, one assessment, and zero pending source observations. No positive condition or new issuer event was published.
+- Asset, wallet, monitor, Evidence Center and exact-mint API assessment paths now read the same versioned Neon input and deterministic evaluator. A provider outage fails entitlement-bearing assessments closed to review required. The API exposes `assessmentSource` and uses `Cache-Control: no-store`.
+- Protected review queue, rejection and issuer condition approval routes now support manual source review. Approval writes the reviewed input, event, assessment version and matching in-app notices in one serializable transaction. Existing context-only review publication is transactional as well. Binding-term changes still require a separately reviewed rule change.
+- A controlled historical event replay delivered one notice to a temporary private viewer, rejected an unsigned read update, persisted read status and prevented duplicate delivery. The viewer and notice were deleted. This is mechanism verification, not a new live event.
+- Twenty tests, TypeScript, production build, six local live OpenAPI schema checks and the local investor/developer browser journey passed. The local Tessera API returned `assessmentSource: reviewed_database`, `conditions_unresolved`, version `2026-12-12.1` and no deadline. Unauthorized review routes returned 401; the authenticated review queue returned zero pending observations.
+- xStocks AAPLx was investigated through its issuer API, CoinGecko and finalized Solana RPC. Its scaled UI multiplier must be handled before the mint can safely enter curated wallet coverage. See [xStocks investigation](XSTOCKS_INVESTIGATION.md). Republic OpenAI remains issuer-mint pending.
+- Next: complete the backend security review, push and preview-deploy the candidate, verify the external RightsGate widget and production-mode monitoring metadata, then freeze a new backend commit before replacing the rejected frontend. Do not present this candidate as the production release until deployment verification passes.
+
 Updated 2026-12-13 UTC. Branch: `main`; remote: `origin` (`julianahonour/AssetRights`). This is a verified implementation milestone, not the final acceptance gate.
 
 ## Completed

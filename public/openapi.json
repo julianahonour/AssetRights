@@ -752,6 +752,10 @@
               "null"
             ]
           },
+          "assessmentSource": {
+            "type": "string",
+            "enum": ["reviewed_database", "committed_baseline", "unavailable"]
+          },
           "events": {
             "type": "array",
             "items": {
@@ -796,6 +800,7 @@
           "asset",
           "assessment",
           "assessmentVersion",
+          "assessmentSource",
           "events",
           "evidence",
           "market",

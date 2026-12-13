@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { assets, evidence } from "@/lib/registry";
-import { assessmentVersionsForAsset, eventsForAsset } from "@/lib/events";
+import { persistentEventsForAsset, persistentVersionsForAsset } from "@/lib/persistent-events";
+import { currentAssessment } from "@/lib/reviewed-assessments";
 import { recentSourceVersions } from "@/lib/document-history";
 
 export const dynamic = "force-dynamic";
 export default async function EvidencePage() {
   const sourceVersions = await recentSourceVersions();
   const tessera = assets.find(asset => asset.id === "tessera-spacex-tokenized-share")!;
-  const events = eventsForAsset(tessera.id);
-  const version = assessmentVersionsForAsset(tessera.id)[0];
+  const [events, versions, current] = await Promise.all([persistentEventsForAsset(tessera.id), persistentVersionsForAsset(tessera.id), currentAssessment(tessera)]);
+  const version = versions[0];
   const terms = evidence.find(source => source.id === "tessera-terms")!;
   const mintSource = evidence.find(source => source.id === "tessera-mints")!;
   return <main className="workspace wrap">
@@ -33,8 +34,8 @@ export default async function EvidencePage() {
       <ol className="trace-list">
         <li><strong>Binding condition.</strong> <a href={terms.url} target="_blank" rel="noreferrer">Tessera Terms §2.2 ↗</a> require full divestment, receipt of proceeds, and an announced start before a holder burn and claim window.</li>
         <li><strong>Exact asset.</strong> <a href={mintSource.url} target="_blank" rel="noreferrer">Tessera&apos;s mint list ↗</a> identifies <span className="mono">{tessera.mint}</span>. <Link href={`/assets/${tessera.id}`}>Inspect the finalized Solana mint observation and CoinGecko market context ↗</Link></li>
-        <li><strong>Reviewed events.</strong> {events.map((event, index) => <span key={event.id}>{index > 0 ? " " : ""}<a href={evidence.find(source => source.id === event.evidenceIds[0])?.url} target="_blank" rel="noreferrer">{event.sourcePublishedAt} issuer statement ↗</a>{index < events.length - 1 ? ";" : "."}</span>)} Neither event establishes a current start or full receipt of proceeds.</li>
-        <li><strong>Assessment.</strong> Version {version.version}, recorded {version.assessedAt}: {version.headline.toLowerCase()}. No action or deadline is verified. <Link href="/monitor">Inspect conditions ↗</Link></li>
+        <li><strong>Reviewed events.</strong> {events.map((event, index) => <span key={event.id}>{index > 0 ? " " : ""}<a href={evidence.find(source => source.id === event.evidenceIds[0])?.url} target="_blank" rel="noreferrer">{event.sourcePublishedAt} issuer statement ↗</a>{index < events.length - 1 ? ";" : "."}</span>)} Each event is evaluated against the applicable conditions; a statement alone does not open redemption.</li>
+        <li><strong>Assessment.</strong> Version {current.version ?? version.version}, current state: {current.assessment.headline.toLowerCase()}. {current.assessment.deadline ? `Verified deadline ${current.assessment.deadline}.` : "No deadline verified."} <Link href="/monitor">Inspect conditions ↗</Link></li>
         <li><strong>Wallet connection.</strong> <Link href="/wallet">Check a public wallet ↗</Link> to see whether this exact mint is held. An asset event alone does not establish a particular holder&apos;s eligibility.</li>
       </ol>
       <p className="caption">Issuer statements, finalized Solana observations and CoinGecko market data answer different questions. Market price and mint controls do not establish contractual rights.</p>

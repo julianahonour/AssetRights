@@ -17,6 +17,8 @@ function authorized(header: string | null): boolean {
 export async function GET(request: Request) {
   if (!authorized(request.headers.get("authorization"))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (!databaseConfigured()) return NextResponse.json({ error: "Monitoring database unavailable" }, { status: 503 });
-  try { return NextResponse.json(await runDailyMonitoring()); }
+  const scheduleHeader = request.headers.get("x-vercel-cron-schedule");
+  const source = scheduleHeader === "17 9 * * *" ? "schedule_header" : "manual";
+  try { return NextResponse.json(await runDailyMonitoring({ source, scheduleHeader })); }
   catch { return NextResponse.json({ error: "Monitoring run failed" }, { status: 503 }); }
 }

@@ -1,6 +1,7 @@
 import "server-only";
 import { assets, byMint } from "./registry";
-import { assessAsset, formatRawBalance, sumUsd } from "./engine";
+import { formatRawBalance, sumUsd } from "./engine";
+import { currentAssessments } from "./reviewed-assessments";
 import { parseMintState } from "./solana-mint";
 
 const CG = "https://pro-api.coingecko.com/api/v3";
@@ -89,12 +90,13 @@ export async function walletExposure(address: string) {
   const chain = chainResult.value;
   const cg = cgResult.status === "fulfilled" ? cgResult.value : { balances: [] as CGBalance[], reportedHoldings: null, sourceUpdatedAt: null, complete: false };
   const cgByMint = new Map(cg.balances.map(x => [x.address, x]));
+  const assessments = await currentAssessments(assets);
   const holdings = assets.map(asset => {
     const account = chain.get(asset.mint);
     const raw = account?.raw ?? 0n;
     const quote = cgByMint.get(asset.mint);
     const quoteMatches = quote?.balance_raw === raw.toString() && quote?.decimals === account?.decimals;
-    const entitlement = assessAsset(asset);
+    const entitlement = assessments.get(asset.id)!.assessment;
     return { assetId: asset.id, name: asset.name, mint: asset.mint, identity: asset.identity, amountRaw: raw.toString(), balance: formatRawBalance(raw.toString(), account?.decimals ?? 0), priceUsd: quoteMatches ? quote?.price_usd ?? null : null, referenceValueUsd: quoteMatches ? quote?.value_usd ?? null : null, quoteAvailable: quoteMatches, entitlement: { state: entitlement.state, headline: entitlement.headline, deadline: entitlement.deadline, ruleMonitored: Boolean(asset.rule) } };
   }).filter(x => BigInt(x.amountRaw) > 0n);
   const exposure = (dimension: "issuer" | "underlying") => [...new Set(holdings.map(holding => byMint(holding.mint)![dimension]))].map(name => {

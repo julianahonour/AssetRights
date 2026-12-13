@@ -41,10 +41,10 @@ export async function checkSource(sourceId: string, url: string) {
   return { sourceId, changed, hash, reviewStatus: "pending_review" as const };
 }
 
-export async function runDailyMonitoring() {
+export async function runDailyMonitoring(invocation: { source: "manual" | "schedule_header"; scheduleHeader: string | null }) {
   const sql = database();
   if (!sql) throw new Error("Database unavailable");
-  const run = await sql.query("INSERT INTO monitoring_runs(state) VALUES ('running') RETURNING id");
+  const run = await sql.query("INSERT INTO monitoring_runs(state,invocation_source,schedule_header) VALUES ('running',$1,$2) RETURNING id", [invocation.source, invocation.scheduleHeader]);
   const id = run[0].id;
   let checked = 0, changed = 0, failed = 0;
   for (const [sourceId, url] of approvedSources) {
