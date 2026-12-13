@@ -1,14 +1,14 @@
 # AssetRights implementation plan
 
-Updated 2026-12-12 UTC. Product direction: exact Solana asset identity, issuer rights, deterministic entitlement conditions, verified events, holdings, and inspectable evidence.
+Updated 2026-12-13 UTC. Product direction: exact Solana asset identity, issuer rights, deterministic entitlement conditions, verified events, holdings, and inspectable evidence.
 
 ## Gates
 
-1. **Research and dependencies — in progress.** Prior research recovered to `docs/research`; live CoinGecko and Solana probes succeeded on 12 December. Reconcile issuer-controlled mint references, current terms, and event status. The old Republic issuer slug and SpaceX Republic coin ID returned 404; discover current IDs before use.
-2. **Core mechanism.** Versioned evidence registry, exact mint resolver, rights schema, deterministic rule evaluation, precise wallet balances, provider adapters, and a reproducible end-to-end assessment.
-3. **Investor product.** RightsGate, comparison, wallet lookup, entitlement monitor, Evidence Center, and public API share one engine. Preserve unknown, pending, conflicting, and unsupported states.
-4. **Operations.** Document version checks, scheduled monitoring only when deployed and configured, privacy controls, provider rate handling, and security gates.
-5. **Quality and release.** Browser journeys, mobile/accessibility/motion verification, production deployment verification, source audit, documentation, and owner review. Official demo and submission require explicit approval.
+1. **Research and dependencies — active.** Prior research is preserved in `docs/research`; authenticated CoinGecko and finalized Solana reads succeeded. Four of five listed assets now have issuer-controlled exact-mint references. Republic OpenAI still needs one. Current Tessera proceeds receipt and redemption start remain unverified.
+2. **Core mechanism — working baseline.** Exact mint resolution, reviewed rights records, a deterministic Tessera rule, precise wallet balances, provider adapters and evidence-linked assessments are operational. Persisted review and full document-version workflows remain open.
+3. **Investor product — working baseline.** RightsGate, SpaceX comparison, public-wallet holdings with per-asset entitlement states, historical Tessera event trace, Evidence Center and v1 API share the registry and engine. Expand genuine event coverage and reviewed action histories without inventing a current window.
+4. **Operations — partial.** Daily allowlisted source checks run in GitHub Actions and flag changed hashes for human review. Add durable reviewed event storage, operational source freshness, global request limiting and notification decisions when suitable infrastructure is authorized and configured.
+5. **Quality and release — active.** Local tests and build, live API schema checks, production browser journeys and 32 route/viewport checks have passed. Continue source, security, accessibility and responsive audit. Official demo and submission require explicit approval.
 
 ## Architectural decisions
 
@@ -16,7 +16,7 @@ Updated 2026-12-12 UTC. Product direction: exact Solana asset identity, issuer r
 - Source-derived registry is separate from market observations. A CoinGecko listing plus an RPC account proves a listed mint exists, but not issuer authorization. Promote to fully verified identity only with an issuer-controlled mint reference.
 - Reviewed terms become explicit rules. A liquidity event alone never opens redemption; issuer proceeds and an announced start are separate conditions.
 - Market amounts are reference valuations, never redemption claims. Raw token amounts remain integers until display.
-- Initial monitoring is honest: no background service claim until a scheduled worker and persistence are deployed.
+- Scheduled source drift checks are described as checks, not automatic entitlement updates or holder alerts.
 
 ## Sponsor removal test
 
