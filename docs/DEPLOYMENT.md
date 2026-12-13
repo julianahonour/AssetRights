@@ -2,8 +2,8 @@
 
 - Production application: https://assetrights.vercel.app
 - Vercel project: `assetrights`
-- Verified deployment: `dpl_Ge21XUur7F28YnK1C83epHupoLVR`, 13 December 2026 UTC
-- Source commit: `0355ea7` on `main`
+- Verified deployment: `dpl_BA856oo9XSXgUNnw7g68Uqho5BoD`, 13 December 2026 UTC
+- Source commit: `68af589` on `main`
 
 The Vercel project uses the Next.js framework preset. `COINGECKO_PRO_API_KEY` is stored as a sensitive production environment variable; it is never sent to the browser. `SOLANA_RPC_URL` is optional and defaults to Solana's public mainnet RPC endpoint. Vercel Authentication is disabled for signed-out public access. No paid database or background worker is configured.
 
@@ -24,6 +24,8 @@ The current release passed the full signed-out production investor and developer
 The current deployment also passed a controlled local CoinGecko outage check: with an invalid API key, wallet lookup returned the two Solana-verified holdings and Tessera's unresolved entitlement state, with no market values. On production, the signed-out investor/developer browser journey passed and six live API responses validated against the current OpenAPI schemas. The current live public wallet still returned two supported holdings; coverage and unsupported-mint counts vary by observation.
 
 The current Tessera condition record is consumed by the same assessment path across asset, wallet, monitor and API views. A signed-out exact-mint API read on deployment `dpl_Ge21XUur7F28YnK1C83epHupoLVR` returned `conditions_unresolved`, no deadline, five unique evidence references, and finalized Solana slot `480928973`.
+
+Release `68af589` added the standalone RightsGate web component, a separate pre-purchase integration example, the server-side CoinGecko Solana issuer explorer, and a reviewed T-Kalshi profile. Production deployment `dpl_BA856oo9XSXgUNnw7g68Uqho5BoD` passed six signed-out API schema checks, the full investor/developer browser journey, and a widget test from a second origin. The exact T-Kalshi assessment returned KLSH Tessera Issuer Inc., unresolved redemption conditions, no deadline, and a finalized Solana slot. The initial complete catalogue response had 1,433 mints; a later complete refresh had 1,432 because the Atkore Ondo listing was absent. The public explorer showed 1,432 at verification time and updates with the provider.
 
 ## Monitoring
 
