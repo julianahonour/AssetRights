@@ -1003,7 +1003,8 @@
             "type": "string",
             "enum": [
               "complete",
-              "partial"
+              "partial",
+              "unavailable"
             ]
           },
           "marketSource": {

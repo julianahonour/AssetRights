@@ -14,7 +14,7 @@ type Result = {
   unrecognizedMintCount: number;
   observedAt: string;
   marketUpdatedAt: string | null;
-  marketCoverage: "complete" | "partial";
+  marketCoverage: "complete" | "partial" | "unavailable";
   note: string;
 };
 
@@ -55,6 +55,7 @@ export default function WalletPage() {
     {error && <p className="form-error" role="alert">{error}</p>}
     {result && <div className="results">
       <section className="card"><h2>Supported holdings</h2>
+        {result.marketCoverage === "unavailable" && <div className="notice" role="status">CoinGecko market data is unavailable. Solana-verified balances and rights are shown without reference values.</div>}
         {result.holdings.length ? result.holdings.map(holding => <div className="asset-row wallet-holding-row" key={holding.mint}>
           <div><Link href={`/assets/${holding.assetId}`}><strong>{holding.name}</strong></Link><small className="mono">{holding.mint}</small></div>
           <span>{holding.balance} tokens</span>

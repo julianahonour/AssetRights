@@ -81,10 +81,13 @@ async function tokenAccounts(address: string) {
 
 export async function walletExposure(address: string) {
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address)) throw new Error("Invalid Solana wallet address");
-  const [cg, chain] = await Promise.all([
+  const [cgResult, chainResult] = await Promise.allSettled([
     walletMarketBalances(address),
     tokenAccounts(address)
   ]);
+  if (chainResult.status === "rejected") throw chainResult.reason;
+  const chain = chainResult.value;
+  const cg = cgResult.status === "fulfilled" ? cgResult.value : { balances: [] as CGBalance[], reportedHoldings: null, sourceUpdatedAt: null, complete: false };
   const cgByMint = new Map(cg.balances.map(x => [x.address, x]));
   const holdings = assets.map(asset => {
     const account = chain.get(asset.mint);
@@ -100,5 +103,5 @@ export async function walletExposure(address: string) {
     return { name, holdingCount: matching.length, quotedHoldingCount: quoted.length, referenceValueUsd: quoted.length ? sumUsd(quoted) : null };
   });
   const unrecognized = [...chain.entries()].filter(([mint, account]) => account.raw > 0n && !byMint(mint)).length;
-  return { address, holdings, exposureByIssuer: exposure("issuer"), exposureByUnderlying: exposure("underlying"), unrecognizedMintCount: unrecognized, observedAt: new Date().toISOString(), marketUpdatedAt: cg.sourceUpdatedAt, marketCoverage: cg.complete ? "complete" : "partial", marketSource: "CoinGecko", balanceSource: "Solana mainnet RPC", note: "Reference market values are not executable proceeds or legal claim values. Group totals include quoted holdings only." };
+  return { address, holdings, exposureByIssuer: exposure("issuer"), exposureByUnderlying: exposure("underlying"), unrecognizedMintCount: unrecognized, observedAt: new Date().toISOString(), marketUpdatedAt: cg.sourceUpdatedAt, marketCoverage: cgResult.status === "rejected" ? "unavailable" : cg.complete ? "complete" : "partial", marketSource: "CoinGecko", balanceSource: "Solana mainnet RPC", note: cgResult.status === "rejected" ? "CoinGecko market data is unavailable. Solana balances and reviewed rights remain available; no reference values are shown." : "Reference market values are not executable proceeds or legal claim values. Group totals include quoted holdings only." };
 }
