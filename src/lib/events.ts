@@ -1,4 +1,24 @@
 
+import type { EventEvidence } from "./engine";
+
+// Reviewed verification state, not a claim that the events did not occur.
+// Update this record only after source review; historical progress statements
+// alone do not establish the current divestment or redemption start.
+export const currentEventEvidence: Record<string, EventEvidence> = {
+  "tessera-spacex-tokenized-share": {
+    divestment: "not_verified",
+    proceedsReceived: "not_verified",
+    announcedStart: null,
+    holderEligibility: "unknown",
+    evidenceIds: ["tessera-terms", "tessera-spacex-update", "tessera-spacex-dec2"],
+    termsVersion: "2026-12-11"
+  }
+};
+
+export function eventEvidenceForAsset(assetId: string): EventEvidence | null {
+  return currentEventEvidence[assetId] ?? null;
+}
+
 export type ReviewedEvent = {
   id: string;
   assetId: string;

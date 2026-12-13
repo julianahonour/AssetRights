@@ -18,6 +18,8 @@ An open window for an asset does not prove a particular holder is eligible. With
 
 [Tessera's 28 November statement](https://blog.tessera.pe/posts/the-gate-moved) and [2 December statement](https://blog.tessera.pe/posts/if-tesla-becomes-spacex) describe divestment as underway and say no Redemption Start Date had been announced as of their respective dates. Neither establishes full divestment, full receipt of proceeds, or current status after 2 December. These records are historical context. AssetRights therefore returns `conditions_unresolved`, no action, and no deadline.
 
+The reviewed condition record in `src/lib/events.ts` marks full divestment and proceeds as `not_verified`, the start date as unknown, and holder eligibility as unknown. `not_verified` describes the evidence available to AssetRights; it does not assert that an event did not happen. The public asset view, monitor, wallet and exact-mint API all evaluate that same record through `assessAsset`.
+
 ## Evidence changes
 
 The scheduled source check compares hashes of the Tessera terms and blog index. A changed hash only triggers review. A reviewer must inspect the changed document, identify the relevant clause and applicable asset, resolve conflicts, update the versioned evidence record, and test the rule before publishing a new assessment. Formatting changes and unrelated blog posts do not automatically become entitlement events.

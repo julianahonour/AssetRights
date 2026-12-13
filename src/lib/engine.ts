@@ -1,9 +1,14 @@
 import { Asset } from "./registry";
+import { eventEvidenceForAsset } from "./events";
 
 export type Condition = "verified" | "not_verified" | "conflicting";
 export type EventEvidence = { divestment: Condition; proceedsReceived: Condition; announcedStart: string | null; holderEligibility?: "eligible" | "ineligible" | "unknown" | "conflicting"; evidenceIds: string[]; termsVersion: string };
 export type AssessmentState = "no_verified_action" | "conditions_unresolved" | "evidence_conflicting" | "review_required" | "window_upcoming" | "window_open" | "window_closed" | "eligibility_unresolved" | "holder_ineligible";
 export type Assessment = { state: AssessmentState; headline: string; action: string | null; deadline: string | null; evidenceIds: string[]; missing: string[]; assessedAt: string };
+
+export function assessAsset(asset: Asset, now = new Date()): Assessment {
+  return evaluate(asset, eventEvidenceForAsset(asset.id), now);
+}
 
 export function evaluate(asset: Asset, event: EventEvidence | null, now = new Date()): Assessment {
   const base = { action: null, deadline: null, evidenceIds: [...asset.evidence, ...(event?.evidenceIds ?? [])], missing: [] as string[], assessedAt: now.toISOString() };

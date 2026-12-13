@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { assets, evidence } from "@/lib/registry";
-import { evaluate } from "@/lib/engine";
+import { assessAsset } from "@/lib/engine";
 import { assessmentVersionsForAsset, eventsForAsset } from "@/lib/events";
 import { WatchlistPanel } from "@/components/watchlist";
 
@@ -8,7 +8,7 @@ const assetId = "tessera-spacex-tokenized-share";
 export default function MonitorPage() {
   const terms = evidence.find(source => source.id === "tessera-terms")!;
   const asset = assets.find(item => item.id === assetId)!;
-  const assessment = evaluate(asset, null);
+  const assessment = assessAsset(asset);
   const steps = [
     ["01", "Issuer fully divests the relevant private equity investment", assessment.missing.includes("Issuer divestment") ? "Not independently verified" : "Assessment requires review"],
     ["02", "Issuer receives the liquidity proceeds in full", assessment.missing.includes("Issuer receipt of proceeds") ? "Not independently verified" : "Assessment requires review"],

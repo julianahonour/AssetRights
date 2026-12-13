@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { byMint, evidence } from "@/lib/registry";
-import { evaluate } from "@/lib/engine";
+import { assessAsset } from "@/lib/engine";
 import { marketForMint, mintState } from "@/lib/providers";
 import { consume } from "@/lib/rate-limit";
 import { assessmentVersionsForAsset, eventsForAsset } from "@/lib/events";
@@ -14,7 +14,7 @@ export async function GET(_request: Request, context: { params: Promise<{ mint: 
   const [marketResult, chainResult] = await Promise.allSettled([marketForMint(mint), mintState(mint)]);
   return NextResponse.json({
     asset,
-    assessment: evaluate(asset, null),
+    assessment: assessAsset(asset),
     assessmentVersion: assessmentVersionsForAsset(asset.id)[0]?.version ?? null,
     events: eventsForAsset(asset.id),
     evidence: evidence.filter(e => asset.evidence.includes(e.id)),

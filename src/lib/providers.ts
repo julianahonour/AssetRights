@@ -1,6 +1,6 @@
 import "server-only";
 import { assets, byMint } from "./registry";
-import { evaluate, formatRawBalance, sumUsd } from "./engine";
+import { assessAsset, formatRawBalance, sumUsd } from "./engine";
 import { parseMintState } from "./solana-mint";
 
 const CG = "https://pro-api.coingecko.com/api/v3";
@@ -94,7 +94,7 @@ export async function walletExposure(address: string) {
     const raw = account?.raw ?? 0n;
     const quote = cgByMint.get(asset.mint);
     const quoteMatches = quote?.balance_raw === raw.toString() && quote?.decimals === account?.decimals;
-    const entitlement = evaluate(asset, null);
+    const entitlement = assessAsset(asset);
     return { assetId: asset.id, name: asset.name, mint: asset.mint, identity: asset.identity, amountRaw: raw.toString(), balance: formatRawBalance(raw.toString(), account?.decimals ?? 0), priceUsd: quoteMatches ? quote?.price_usd ?? null : null, referenceValueUsd: quoteMatches ? quote?.value_usd ?? null : null, quoteAvailable: quoteMatches, entitlement: { state: entitlement.state, headline: entitlement.headline, deadline: entitlement.deadline, ruleMonitored: Boolean(asset.rule) } };
   }).filter(x => BigInt(x.amountRaw) > 0n);
   const exposure = (dimension: "issuer" | "underlying") => [...new Set(holdings.map(holding => byMint(holding.mint)![dimension]))].map(name => {
