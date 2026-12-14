@@ -1,11 +1,11 @@
 # AssetRights acceptance matrix
 
-Updated 13 December 2026. Status reflects verified behavior, not the presence of a route or table. The current production release remains available while the next backend and visual releases are prepared.
+Updated 14 December 2026. Status reflects verified behavior, not the presence of a route or table. The current production release remains available while the next backend and visual releases are prepared.
 
 | Requirement | Status | Evidence or remaining gate |
 | --- | --- | --- |
 | Exact Solana mint identity | Implemented and verified | Six curated mints read on Solana; five have issuer-controlled mint references. Republic OpenAI remains partial. |
-| CoinGecko RWA and issuer discovery | Implemented and verified | Authenticated 34-issuer Solana inventory completed; latest complete observation had 1,432 distinct mints. Counts change with provider data. |
+| CoinGecko RWA and issuer discovery | Implemented and verified | Authenticated 34-issuer inventory completed on 14 December 2026 at 03:23 UTC: 1,432 distinct Solana mints, zero issuer-request failures. This is discovery, not rights coverage. |
 | Scalable discovery filtering | Partially implemented | Search, issuer and coverage filters work. Broad asset category fields are unavailable in the issuer-token response; category classification needs separately verified data. |
 | Reusable issuer rights profile | Implemented and verified | The reviewed Tessera series profile applies to three exact mints with independent event state. Other issuers require their own binding evidence. |
 | Broader reviewed rights coverage | Partially implemented | Five issuer-confirmed curated mints; xStocks and other discovered families have no inherited legal assessment. |
@@ -14,7 +14,7 @@ Updated 13 December 2026. Status reflects verified behavior, not the presence of
 | Neon reviewed assessment propagation | Implemented but not operationally verified | Versioned reviewed input now feeds asset, wallet, monitor, Evidence Center and API assessments; no genuine newly approved condition change has occurred. |
 | Secure source review and rejection | Implemented but not operationally verified | Protected queue, rejection and condition approval routes exist. No genuine new source observation is pending. |
 | Persistent document history | Implemented and verified | Neon stores three official source versions, hashes and normalized text; Evidence Center renders history. No substantive changed clause has yet been reviewed. |
-| Scheduled source monitoring | Partially implemented | Vercel daily Cron is configured; authenticated manual runs succeeded. Automatic invocation is not independently confirmed. |
+| Scheduled source monitoring | Partially implemented | Vercel daily Cron is configured. A missing run-provenance column was repaired with migration 0005; a new authenticated manual run checked three sources and persisted its execution. The next automatic invocation has not been independently observed. |
 | In-app notification delivery | Implemented and controlled verification | A clearly labeled historical Tessera event replay reached one temporary private viewer exactly once; read state persisted and viewer data was deleted afterward. No genuine new production event notice has been delivered. |
 | Persistent watchlists and unsubscribe | Implemented and verified | Production browser journey saved and reread a private Neon watchlist; unsubscribe and deletion paths exist. |
 | Wallet exact-mint holdings | Implemented and verified | A public read-only example returned two supported Solana holdings, issuer/underlying exposure and provider-aware market values. |
@@ -26,7 +26,7 @@ Updated 13 December 2026. Status reflects verified behavior, not the presence of
 | Developer API and OpenAPI | Implemented and verified | Six signed-out live response schemas passed; API and public app share registry and evaluator. |
 | Distributed rate limiting | Not implemented | Current request guard is process-local and cannot enforce a global limit across serverless instances. |
 | Email notifications | Not implemented | No authorized delivery provider is configured; in-app notices are the supported channel. |
-| Premium cinematic landing | Not implemented | The current visual design was rejected. A replacement is required after the backend checkpoint. |
-| Full responsive and motion audit of replacement | Not implemented | Must be completed against the rebuilt rendered application. |
+| Premium cinematic landing | Partially implemented | The hero, scroll-linked 3D rights decomposition and Tessera evidence transformation are built and live on a Vercel preview. The remaining sections and workspace still require redesign. |
+| Full responsive and motion audit of replacement | Partially implemented | The three-scene preview passed a six-width Chromium sweep and a continuous 61.8-second recording. A complete-site audit remains. |
 | Production dependency and secret audit | Implemented and verified for prior release | Zero published production dependency vulnerabilities; `.env.local` ignored and staged secret scan clear. Repeat after the new release. |
 | Official demo and submission | Approval blocked | No official demo or submission may begin before product approval. |

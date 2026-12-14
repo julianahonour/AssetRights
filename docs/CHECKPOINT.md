@@ -1,5 +1,15 @@
 # Engineering checkpoint
 
+## Monitoring integrity repair — 14 December 2026 UTC
+
+- The pooled Neon database had migration 0004 recorded but lacked the two `monitoring_runs` provenance columns. Migration 0005 added those columns idempotently without changing historical rows. The migration ledger now has five entries.
+- An authenticated manual monitoring run checked three allowlisted sources and persisted one `manual` run. Four older runs remain `unclassified`; none establishes automatic Vercel Cron invocation.
+- A Tessera terms observation was detected because its relative page label advanced from “Last updated 1 day ago” to “2 days ago.” Complete normalized terms text was otherwise identical. The protected review workflow rejected the observation and retained the document version. No entitlement assessment or notification was published.
+- Tessera relative update labels are now normalized before future hash comparison. Twenty-one tests pass, including a regression test for the false change. The database has two reviewed historical events, four document versions, one reviewed assessment input, no pending observations and no current notification records.
+- Current rights and deadlines remain unchanged. Automatic Cron execution, a new substantive issuer event and a positive condition-approval path remain unverified by production evidence.
+- A fresh authenticated CoinGecko inventory at 03:23 UTC returned 34 issuer records and 1,432 unique Solana mints without failures. Major discovered families include xStocks (842), Ondo Finance (480), Backpack Securities (78), Securitize (13), PreStocks (8) and Tessera (3). These are provider-discovered representations, not fully reviewed rights profiles.
+- A second manual production-mode source check after the relative-date normalization checked all three sources with zero changes and zero failures. A controlled historical Tessera replay delivered one private in-app notice, preserved read status, rejected an unsigned update and cleaned up the temporary viewer. A separate-origin browser check loaded the public RightsGate Web Component from the deployed preview.
+
 ## Backend candidate after review workflow — 13 December 2026 UTC
 
 - The prior production release `e3ada49` remains available while the new backend is tested. No existing commit was reset or overwritten.

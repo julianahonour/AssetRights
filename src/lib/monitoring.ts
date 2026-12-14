@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { database } from "./db";
-import { changedExcerpt } from "./source-diff";
+import { canonicalTesseraTerms, changedExcerpt } from "./source-diff";
 
 const approvedSources = new Map([
   ["tessera-terms", "https://terms.tessera.pe/"],
@@ -27,10 +27,15 @@ export async function checkSource(sourceId: string, url: string) {
   if (length > 512_000) throw new Error("Source exceeds size limit");
   const raw = await response.text();
   if (raw.length > 512_000) throw new Error("Source exceeds size limit");
-  const content = normalizeSource(raw);
+  const content = sourceId === "tessera-terms" ? canonicalTesseraTerms(normalizeSource(raw)) : normalizeSource(raw);
   if (content.length < 100) throw new Error("Source content too short");
   const hash = createHash("sha256").update(content).digest("hex");
   const previous = await sql.query("SELECT content_sha256,content_text FROM document_versions WHERE source_id=$1 ORDER BY retrieved_at DESC LIMIT 1", [sourceId]);
+  const priorText = previous[0]?.content_text as string | null | undefined;
+  if (priorText && (sourceId === "tessera-terms" ? canonicalTesseraTerms(priorText) : priorText) === content) {
+    await sql.query("UPDATE source_documents SET last_checked_at=now(), last_success_at=now(), last_error=NULL WHERE id=$1", [sourceId]);
+    return { sourceId, changed: false, hash: previous[0].content_sha256 as string, reviewStatus: "pending_review" as const };
+  }
   const changed = previous.length > 0 && previous[0].content_sha256 !== hash;
   const inserted = await sql.query("INSERT INTO document_versions(source_id, content_sha256, content_excerpt, content_text) VALUES ($1,$2,$3,$4) ON CONFLICT (source_id, content_sha256) DO UPDATE SET content_text=COALESCE(document_versions.content_text,EXCLUDED.content_text) RETURNING id", [sourceId, hash, content.slice(0, 1000), content]);
   if (changed && inserted.length) {
