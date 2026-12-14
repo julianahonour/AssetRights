@@ -3,6 +3,8 @@ import Link from "next/link";
 import "./style.css";
 import "./frontend.css";
 import "./cinematic.css";
+import "./cinematic-expanded.css";
+import "./workspace-refinement.css";
 import { MotionController } from "@/components/motion-controller";
 import { BrandMark } from "@/components/brand-mark";
 import { MobileMenu } from "@/components/mobile-menu";
