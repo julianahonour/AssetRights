@@ -26,7 +26,7 @@ h1,h2,h3{letter-spacing:-.035em}h1 em,h2 em{font-family:Fraunces,Georgia,serif;f
 .brand-symbol{width:30px;height:30px;color:var(--green);flex:none}
 @media(max-width:720px){.site-header{min-height:64px;flex-wrap:nowrap;gap:10px}.site-header .desktop-nav,.site-header .header-cta{display:none}.mobile-menu{display:block;margin-left:auto;position:relative}.mobile-menu summary{list-style:none;border:1px solid #aebdb8;padding:8px 12px;font-size:12px;font-weight:800;cursor:pointer}.mobile-menu summary::-webkit-details-marker{display:none}.mobile-menu nav{position:absolute;right:0;top:calc(100% + 13px);z-index:40;display:grid;gap:0;width:min(260px,calc(100vw - 44px));background:#fff;border:1px solid #bacbc5;box-shadow:0 15px 35px #101d2922;padding:8px}.mobile-menu nav a{display:block;padding:12px;border-bottom:1px solid #ecf0eb;font-size:13px}.mobile-menu nav a:last-child{border:0}}
 
-@media (max-width: 860px) {
+@media (max-width: 1020px) {
   .site-header .desktop-nav, .site-header .header-cta { display: none; }
   .site-header .mobile-menu { display: block; margin-left: auto; position: relative; }
   .mobile-menu summary { display: flex; align-items: center; justify-content: center; min-height: 44px; min-width: 62px; cursor: pointer; list-style: none; }

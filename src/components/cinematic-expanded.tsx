@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Script from "next/script";
 import { createElement, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -62,11 +63,11 @@ export function InvestorChapters({ asset, source, assessmentHeadline, assessment
     }).catch(() => setWalletState("unavailable"));
   }, [active]);
   const chapters = [
-    { title: "Know before you buy.", detail: "RightsGate places an exact-mint disclosure inside an external purchase workflow.", href: "/rightsgate-integration-example.html", action: "Open integration example" },
-    { title: "Understand what you hold.", detail: "A read-only Solana wallet lookup matches genuine token accounts to reviewed instruments.", href: "/wallet", action: "Inspect a wallet" },
-    { title: "Know when rights change.", detail: "Issuer source updates are detected, versioned and held for review before they affect an assessment.", href: "/evidence", action: "Inspect source history" },
-    { title: "Know when to act.", detail: "Reviewed events are evaluated against contractual conditions and applicable holdings.", href: "/monitor", action: "Open entitlement monitor" },
-    { title: "Trace every finding.", detail: "Issuer documents, exact Solana mints and market observations remain independently inspectable.", href: "/evidence", action: "Open Evidence Center" }
+    { title: "Know before you buy.", detail: "Understand the rights and restrictions before buying, directly on AssetRights or through an integrated RightsGate disclosure.", href: "/rightsgate-integration-example.html", action: "Open integration example" },
+    { title: "Understand what you hold.", detail: "Inspect public Solana wallet holdings and the investor rights and conditions attached to each supported token.", href: "/wallet", action: "Inspect a wallet" },
+    { title: "Know when rights change.", detail: "Review dated issuer developments and see how they relate to the conditions that govern your holdings.", href: "/evidence", action: "Inspect source history" },
+    { title: "Know when to act.", detail: "Check affected holdings, applicable conditions, potential actions and verified deadlines where available.", href: "/monitor", action: "Open entitlement monitor" },
+    { title: "Trace every finding.", detail: "Trace findings to reviewed issuer documents, Solana observations and CoinGecko market information.", href: "/evidence", action: "Open Evidence Center" }
   ];
   return <section className="cine-chapters" ref={section} aria-label="Investor intelligence journey"><div className="cine-chapters-layout"><div className="cine-chapter-copy"><p className="cine-eyebrow">THE INVESTOR JOURNEY / 0{active + 1}—05</p><h2>{chapters[active].title}</h2><p>{chapters[active].detail}</p><Link href={chapters[active].href}>{chapters[active].action} ↗</Link><div className="cine-chapter-steps" aria-label="Select investor journey chapter">{chapters.map((chapter, index) => <button type="button" aria-label={`Chapter ${index + 1}: ${chapter.title}`} aria-pressed={active === index} className={active === index ? "is-current" : ""} onClick={() => setActive(index)} key={chapter.title}>{String(index + 1).padStart(2, "0")}</button>)}</div></div><div className={`cine-chapter-scene cine-chapter-scene-${active}`}>
     <div className="cine-scene-light" aria-hidden="true"/>
@@ -96,13 +97,5 @@ export function RightsGateEmbed({ choices }: { choices: { name: string; mint: st
   const [ready, setReady] = useState(false);
   const [mint, setMint] = useState(choices[0].mint);
   const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    if (customElements.get("asset-rights-gate")) { setReady(true); return; }
-    const script = document.createElement("script");
-    script.src = "/rightsgate-widget.js";
-    script.onload = () => setReady(true);
-    script.onerror = () => setFailed(true);
-    document.body.append(script);
-  }, []);
-  return <div className="cine-gate-frame"><div className="cine-gate-frame-top">EXTERNAL APPLICATION / WORKING WEB COMPONENT</div><div className="cine-gate-embed-body"><label htmlFor="cine-gate-mint">Select an exact Solana mint</label><select id="cine-gate-mint" value={mint} onChange={event => setMint(event.target.value)}>{choices.map(item => <option key={item.mint} value={item.mint}>{item.name}</option>)}</select>{failed ? <p role="alert">Disclosure component unavailable. Open the integration example to retry.</p> : ready ? createElement("asset-rights-gate", { mint, key: mint }) : <div className="cine-frame-loading" role="status"><span>LOADING EXTERNAL DISCLOSURE</span><strong>Exact-mint RightsGate</strong><small>The Web Component requests its assessment from the public API.</small></div>}<div className="cine-gate-purchase">Illustrative purchase step · disabled. Inspect rights and source evidence before using any real service.</div></div></div>;
+  return <div className="cine-gate-frame"><Script id="rightsgate-widget" src="/rightsgate-widget.js" onReady={() => setReady(true)} onError={() => setFailed(true)}/><div className="cine-gate-frame-top">EXTERNAL INTEGRATION EXAMPLE / RIGHTSGATE</div><div className="cine-gate-embed-body"><label htmlFor="cine-gate-mint">Select an exact Solana mint</label><select id="cine-gate-mint" value={mint} onChange={event => setMint(event.target.value)}>{choices.map(item => <option key={item.mint} value={item.mint}>{item.name}</option>)}</select>{failed ? <p role="alert">Disclosure component unavailable. Open the integration example to retry.</p> : ready ? createElement("asset-rights-gate", { mint }) : <div className="cine-frame-loading" role="status"><span>LOADING EXTERNAL DISCLOSURE</span><strong>Exact-mint RightsGate</strong><small>The Web Component requests its assessment from the public API.</small></div>}<div className="cine-gate-purchase">Illustrative purchase step · disabled. Inspect rights and source evidence before using any real service.</div></div></div>;
 }

@@ -54,25 +54,28 @@
       this.controller?.abort();
       const mint = this.getAttribute("mint")?.trim() || "";
       if (!mintPattern.test(mint)) return this.message("Enter an exact Solana mint", "A token symbol cannot establish investor rights.", true);
-      this.controller = new AbortController();
+      const controller = new AbortController();
+      this.controller = controller;
       this.message("Checking the exact asset", "Retrieving reviewed rights and source evidence.");
       try {
-        const response = await fetch(`${scriptOrigin}/api/v1/assets/${encodeURIComponent(mint)}`, { signal: this.controller.signal, credentials: "omit" });
+        const response = await fetch(`${scriptOrigin}/api/v1/assets/${encodeURIComponent(mint)}`, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12_000)]), credentials: "omit" });
+        if (controller.signal.aborted) return;
         if (!response.ok) {
           if (response.status === 404) return this.message("Rights assessment unavailable", "This exact mint is not currently supported by AssetRights.", true);
           if (response.status === 429) return this.message("Request limit reached", "Please retry after the stated interval.", true);
           throw new Error(`Assessment request returned ${response.status}`);
         }
         const disclosure = await response.json();
+        if (controller.signal.aborted) return;
         if (disclosure.asset?.mint !== mint || !disclosure.assessment || !Array.isArray(disclosure.evidence)) throw new Error("Assessment response could not be verified");
         this.render(disclosure);
       } catch (error) {
-        if (error?.name !== "AbortError") this.message("Disclosure temporarily unavailable", "The assessment could not be retrieved. Check the mint and try again.", true);
+        if (!controller.signal.aborted) this.message("Disclosure temporarily unavailable", "The assessment could not be retrieved. Check the mint and try again.", true);
       }
     }
     render({ asset, assessment, evidence, assessmentVersion, generatedAt }) {
       const panel = this.frame();
-      panel.append(el("div", "eyebrow", "ASSET RIGHTS / PRE-PURCHASE DISCLOSURE"));
+      panel.append(el("div", "eyebrow", "RightsGate by AssetRights"));
       const top = el("div", "top");
       const heading = el("div");
       heading.append(el("h2", "", asset.name), el("p", "sub", `${asset.issuer} · ${asset.underlying}`), el("div", "mint", `Solana mint ${asset.mint}`));
@@ -80,7 +83,7 @@
       panel.append(top);
       if (asset.legalIssuer) panel.append(el("p", "", `Legal issuer: ${asset.legalIssuer}`));
       panel.append(el("p", "", `Instrument: ${asset.instrument}`));
-      const fields = [["Direct underlying ownership", asset.directOwnership], ["Voting", asset.voting], ["Distributions", asset.distributions], ["Holder exit", asset.redemption]];
+      const fields = [["Ownership of the underlying asset", asset.directOwnership], ["Voting rights", asset.voting], ["Dividends or other distributions", asset.distributions], ["Selling or redeeming the token", asset.redemption]];
       const list = el("dl");
       for (const [name, value] of fields) { const row = el("div"); row.append(el("dt", "", name), el("dd", "", value ?? "Unknown")); list.append(row); }
       panel.append(list);

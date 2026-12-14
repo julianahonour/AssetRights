@@ -43,7 +43,7 @@ try {
       });
       document.querySelectorAll("main > section").forEach(section => observer.observe(section));
       const sample = () => {
-        window.scrollTrace.push([performance.now(), scrollY, document.documentElement.scrollHeight]);
+        window.scrollTrace.push(scrollY);
         requestAnimationFrame(sample);
       };
       requestAnimationFrame(sample);
@@ -79,7 +79,7 @@ try {
         }
       }
       const final = await position();
-      const trace = await page.evaluate(() => window.scrollTrace.map(row => row[1]));
+      const trace = await page.evaluate(() => window.scrollTrace);
       assert.ok(trace.every((value, index) => index === 0 || (value - trace[index - 1]) * direction >= -3), `Unexpected scroll reversal at ${width}: ${trace}`);
       return [initial, final];
     }
@@ -87,12 +87,13 @@ try {
     await observedGesture(1, 160, false);
     assert.ok(await position() > 0);
     await observedGesture(-1, 110, false);
+    await observedGesture(1, touch ? 260 : 450, true);
+    await observedGesture(-1, touch ? 260 : 450, true);
     const seen = new Set();
-    let instrumentCaptured = false;
     let canvas = false;
     let splitChanged = false;
     let firstSplit;
-    for (let i = 0; i < 48; i++) {
+    for (let i = 0; i < 75; i++) {
       const y = await position();
       const visible = await page.evaluate(() => {
         const stage = document.querySelector(".instrument-stage");
@@ -106,12 +107,8 @@ try {
       canvas ||= visible.canvas;
       if (firstSplit === undefined) firstSplit = visible.split;
       splitChanged ||= firstSplit !== visible.split;
-      if ((width === 1440 || width === 390) && visible.sections.includes("cinematic-instrument") && visible.canvas && !instrumentCaptured) {
-        await page.screenshot({ path: `${output}/instrument-${width}.png` });
-        instrumentCaptured = true;
-      }
       if (y >= await maxScroll() - 3) break;
-      const [start, end] = await observedGesture(1, touch ? 380 : 650, true);
+      const [start, end] = await observedGesture(1, touch ? 300 : 650, !touch);
       assert.ok(end > start || end >= await maxScroll() - 3, `Downward progress stalled at ${width}/${start}`);
     }
     assert.ok(await position() >= await maxScroll() - 3, `Footer not reached at ${width}`);
@@ -133,7 +130,8 @@ try {
     await page.keyboard.press("Tab");
     await page.getByRole("link", { name: "Skip to main content" }).focus();
     await page.keyboard.press("Enter");
-    assert.equal(new URL(page.url()).hash, "#main-content");
+    await page.waitForURL(url => url.hash === "#main-content");
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "main-content");
 
     if (touch) {
       await page.getByText("Menu", { exact: true }).tap();

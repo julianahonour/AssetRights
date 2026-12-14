@@ -91,3 +91,27 @@ body:has(.landing-cinematic) .brand-symbol,
 }
 
 .landing-cinematic .motion-offscreen { animation-play-state: paused; }
+
+.hero-copy-cinematic .hero-context { margin-bottom: 13px; color: var(--brand-on-dark); }
+.hero-copy-cinematic .hero-example { margin-bottom: 10px; font-weight: 650; color: var(--ivory); }
+.hero-copy-cinematic .hero-description { max-width: 60ch; }
+.hero-platform-link { margin-top: 13px; color: #c3cec3; font-size: 13px; }
+.hero-platform-link a, .hero-platform-link a:hover { color: var(--brand-on-dark); text-decoration: underline; text-underline-offset: 3px; }
+.hero-sponsors { margin-top: 12px; }
+.product-pathways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 5vw, 80px); margin-top: clamp(24px, 5vw, 70px); }
+.product-pathways > div { border-top: 1px solid #aebaae; padding-top: 20px; }
+.product-pathways span { font-size: 13px; color: #24634d; }
+.product-pathways h3 { font-size: clamp(22px, 2.5vw, 33px); margin: 8px 0 10px; }
+.product-pathways p { font-size: 15px; margin-bottom: 0; }
+#rightsgate, #embed-rightsgate { scroll-margin-top: 90px; }
+.cine-gate-flow { display: grid; gap: 9px; margin: 20px 0; padding-left: 1.3em; color: #344d3c; font-size: 14px; line-height: 1.5; }
+.cine-gate-flow li::marker { color: #24634d; font-weight: 800; }
+.cine-gate-actions a { display: inline-flex; align-items: center; min-height: 44px; }
+.cine-ecosystem small { max-width: 67ch; margin-inline: auto; }
+@media (max-width: 860px) {
+  .hero-copy-cinematic .hero-example, .hero-copy-cinematic .hero-description { font-size: 15px; line-height: 1.5; }
+  .hero-actions { margin-top: 16px; }
+}
+@media (max-width: 620px) {
+  .product-pathways { grid-template-columns: minmax(0, 1fr); }
+}

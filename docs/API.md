@@ -1,5 +1,7 @@
 # AssetRights API v1
 
+RightsGate by AssetRights delivers the same exact-mint disclosures as the investor platform. Embed the Web Component to display them in your product, or query the public read-only API to render your own disclosure UI.
+
 Base path: `/api/v1`. The public developer endpoints below are read-only JSON and use the same registry and evaluation code as the public application. [OpenAPI 3.1 schemas](../public/openapi.json) describe requests, responses, and errors. This early API has no stability guarantee; version `v1` will preserve response meaning while additive fields may be introduced. No authenticated CoinGecko key is accepted from a client.
 
 | Route | Purpose | Main errors |

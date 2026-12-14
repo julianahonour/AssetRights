@@ -2,11 +2,11 @@
 
 **Know what you buy. Understand what you own.**
 
-AssetRights connects supported Solana tokenized assets with issuer terms, investor rights, redemption conditions and live market context. It shows where a holder action may arise and which evidence supports the answer.
+AssetRights is an evidence-backed investor rights and entitlement intelligence platform for tokenized assets on Solana. Investors can compare tokens, understand the rights and conditions behind their holdings and review issuer developments that may affect them.
 
-![AssetRights cinematic landing page showing a layered tokenized instrument and unresolved rights conditions](docs/screenshots/desktop-home.png)
+**RightsGate by AssetRights** lets wallets, exchanges and financial applications deliver the same pre-purchase disclosures inside their own products. An application supplies the exact Solana mint through the public API or the reusable Web Component. Both products use the shared AssetRights Engine, reviewed issuer documents, CoinGecko market context and Solana verification.
 
-**[Open AssetRights](https://assetrights.vercel.app)** · [Explore assets](https://assetrights.vercel.app/assets) · [Check a wallet](https://assetrights.vercel.app/wallet) · [Evidence Center](https://assetrights.vercel.app/evidence) · [Developer API](https://assetrights.vercel.app/developers)
+**[Explore AssetRights](https://assetrights.vercel.app/assets)** · [Check a wallet](https://assetrights.vercel.app/wallet) · [RightsGate overview](https://assetrights.vercel.app/#rightsgate) · [Try RightsGate](https://assetrights.vercel.app/rightsgate-integration-example.html) · [Integration documentation](https://assetrights.vercel.app/developers#embed-rightsgate)
 
 ## Why this exists
 

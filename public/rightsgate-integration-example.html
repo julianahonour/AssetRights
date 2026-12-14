@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>RightsGate integration example</title>
+  <title>RightsGate by AssetRights — Integration example</title>
   <style>
     :root{color-scheme:light;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:#101d29;background:#edf0ed}
     *{box-sizing:border-box}body{margin:0}.shell{max-width:1060px;margin:auto;padding:24px}.brand{font-weight:800;letter-spacing:.06em}
@@ -21,10 +21,10 @@
 </head>
 <body>
   <div class="shell">
-    <header><div class="brand">SAMPLE WALLET APPLICATION</div><a href="/developers">AssetRights developer docs ↗</a></header>
+    <header><a class="brand" href="/#rightsgate">RightsGate by AssetRights</a><a href="/developers#embed-rightsgate">Integration documentation ↗</a></header>
     <main>
       <section>
-        <p class="preview-title">PRE-PURCHASE DISCLOSURE EXAMPLE</p>
+        <p class="preview-title">EXTERNAL INTEGRATION EXAMPLE</p>
         <h1>Inspect rights before a purchase.</h1>
         <p class="lead">Choose a supported Solana token. This example retrieves its current disclosure from the public AssetRights API and renders the standalone RightsGate web component.</p>
         <label for="asset">Supported token</label>
@@ -36,8 +36,9 @@
         <p class="note">This is an independent integration example, not a wallet or exchange partnership. It does not request signatures or execute a purchase.</p>
       </section>
       <section aria-label="RightsGate integration output">
-        <p class="preview-title">ASSET RIGHTS / EMBEDDED IN THE PURCHASE FLOW</p>
-        <asset-rights-gate id="gate"></asset-rights-gate>
+        <p class="preview-title">RIGHTSGATE / DISCLOSURE INSIDE THE SAMPLE APP</p>
+        <div id="disclosure-loading" role="status">Loading supported tokens…</div>
+        <asset-rights-gate id="gate" style="display:none"></asset-rights-gate>
         <div class="purchase">Illustrative purchase step · disabled in this example. Review the disclosure and issuer sources before using any real service.</div>
       </section>
     </main>
@@ -46,16 +47,19 @@
     const choice=document.getElementById('asset');
     const mint=document.getElementById('mint');
     const gate=document.getElementById('gate');
-    document.getElementById('inspect').addEventListener('click',()=>gate.setAttribute('mint',mint.value.trim()));
-    choice.addEventListener('change',()=>{mint.value=choice.value;gate.setAttribute('mint',choice.value)});
-    fetch('/api/v1/assets',{credentials:'omit'}).then(async response=>{
+    const loading=document.getElementById('disclosure-loading');
+    const inspect=()=>{loading.hidden=true;gate.style.display='';gate.setAttribute('mint',mint.value.trim())};
+    document.getElementById('inspect').addEventListener('click',inspect);
+    choice.addEventListener('change',()=>{mint.value=choice.value;inspect()});
+    fetch('/api/v1/assets',{credentials:'omit',signal:AbortSignal.timeout(12000)}).then(async response=>{
       if(!response.ok)throw Error('Asset list unavailable');
       return response.json();
     }).then(({data})=>{
       choice.replaceChildren();
       for(const asset of data){const option=document.createElement('option');option.value=asset.mint;option.textContent=`${asset.name} · ${asset.issuer}`;choice.append(option)}
-      if(data.length){mint.value=data[0].mint;gate.setAttribute('mint',data[0].mint)}
-    }).catch(()=>{choice.replaceChildren(new Option('Asset list unavailable',''));gate.setAttribute('mint','')});
+      if(!data.length)throw Error('No supported assets returned');
+      if(!mint.value){mint.value=data[0].mint;inspect()}
+    }).catch(()=>{choice.replaceChildren(new Option('Asset list unavailable',''));loading.textContent='Token choices are unavailable. You can still enter an exact mint.'});
   </script>
 </body>
 </html>

@@ -21,6 +21,7 @@ Updated 14 December 2026. Production visual baseline: `60dfb62` on `dpl_FeLQj4RT
 | Wallet provider outage fallback | Implemented and verified | A controlled CoinGecko outage preserved Solana-verified holdings and rights without market values. |
 | RightsGate exact-mint API | Implemented and verified | OpenAPI validation and signed-out response checks passed. Commercial data redistribution scope remains under review. |
 | External RightsGate widget | Implemented and verified | Standalone Web Component and illustrative purchase workflow passed from a separate browser origin. |
+| AssetRights and RightsGate product discovery | Implemented and verified in local Chromium | The revised hero and RightsGate navigation passed at 1920, 1440, 1280, 768, 430, 390 and 360 px. At 1440 and 390 px, the showcase loaded the actual external component and the link opened its developer documentation. See the [desktop](screenshots/restored-desktop-1440.png) and [mobile](screenshots/restored-mobile-390.png) captures. |
 | Genuine cross-issuer comparison | Implemented and verified | PreStocks SpaceX and Tessera T-SpaceX are distinct exact mints with different reviewed holder relationships. |
 | Evidence Center and research | Implemented and verified | Primary research, issuer sources, Solana observations, market context and T-SpaceX trace are linked. |
 | Developer API and OpenAPI | Implemented and verified | Six signed-out live response schemas passed; API and public app share registry and evaluator. |
