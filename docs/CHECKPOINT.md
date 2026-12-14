@@ -1,5 +1,15 @@
 # Engineering checkpoint
 
+## Production cinematic release — 14 December 2026 UTC
+
+- The preserved backend checkpoint is `96c8455`, following the earlier reviewed-assessment checkpoint `acb8c9b`. The presentation release `60dfb62` adds no changes to backend providers, database migrations, reviewed evidence or API contracts.
+- `60dfb62` was pushed to GitHub `main` and deployed with `vercel deploy --prod --yes` as `dpl_FeLQj4RTkmTTdrB2p4B855mWVYQe`. Vercel reported `READY`; `https://assetrights.vercel.app/` returned HTTP 200 with the new comparison, gallery, RightsGate and evidence sections.
+- The production Chromium pass checked 360, 390, 768, 1280, 1440 and 1920 px with no page errors or horizontal overflow. The exact-mint comparison, five-stage journey, real RightsGate Web Component, moving ticker and evidence carousel, gallery selection, reduced motion and eight public routes passed.
+- Twenty-one mechanism tests, the production build, six local and six production OpenAPI schema checks, signed-out local and production investor journeys, production Neon watchlist persistence, public wallet holdings, external RightsGate on a second origin, and a production dependency audit with zero reported vulnerabilities passed.
+- The current CoinGecko inventory contains 1,432 unique Solana mints from 34 issuer records. The curated registry remains six exact mints, all observed on Solana, with five issuer-controlled mint confirmations. The Tessera reusable profile covers three exact mints. Republic OpenAI remains partial. No newly reviewed positive Tessera condition or verified deadline was published.
+- The configured daily Vercel Cron schedule has not yet been independently observed executing automatically. Two manual runs were recorded as `manual`; older rows remain `unclassified`. The controlled historical notification replay verifies mechanics but does not establish a newly occurring production alert. These remain acceptance limitations.
+- Next: review the deployed UI and outstanding evidence limits with the product owner. Observe the next automatic Cron execution when available; verify any genuinely new issuer condition only after a protected source review. Official demo production and submission remain blocked until explicit approval.
+
 ## Monitoring integrity repair — 14 December 2026 UTC
 
 - The pooled Neon database had migration 0004 recorded but lacked the two `monitoring_runs` provenance columns. Migration 0005 added those columns idempotently without changing historical rows. The migration ledger now has five entries.

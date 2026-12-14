@@ -1,6 +1,6 @@
 # AssetRights acceptance matrix
 
-Updated 14 December 2026. Status reflects verified behavior, not the presence of a route or table. The current production release remains available while the next backend and visual releases are prepared.
+Updated 14 December 2026. Status reflects verified behavior, not the presence of a route or table. Visual release `60dfb62` was verified as production deployment `dpl_FeLQj4RTkmTTdrB2p4B855mWVYQe`.
 
 | Requirement | Status | Evidence or remaining gate |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Updated 14 December 2026. Status reflects verified behavior, not the presence of
 | Republic OpenAI issuer mint reference | Blocked by authoritative evidence | No reviewed issuer-controlled exact mint reference has been established. |
 | Deterministic entitlement evaluation | Implemented and verified | Tests cover unresolved, conflicting, open, closed and eligibility states. No current open Tessera window is asserted. |
 | Neon reviewed assessment propagation | Implemented but not operationally verified | Versioned reviewed input now feeds asset, wallet, monitor, Evidence Center and API assessments; no genuine newly approved condition change has occurred. |
-| Secure source review and rejection | Implemented but not operationally verified | Protected queue, rejection and condition approval routes exist. No genuine new source observation is pending. |
+| Secure source review and rejection | Partially verified | The protected queue rejected a Tessera relative-date change without publishing a finding. A positive condition approval still needs new authoritative issuer evidence and a substantive pending observation. |
 | Persistent document history | Implemented and verified | Neon stores three official source versions, hashes and normalized text; Evidence Center renders history. No substantive changed clause has yet been reviewed. |
 | Scheduled source monitoring | Partially implemented | Vercel daily Cron is configured. A missing run-provenance column was repaired with migration 0005; a new authenticated manual run checked three sources and persisted its execution. The next automatic invocation has not been independently observed. |
 | In-app notification delivery | Implemented and controlled verification | A clearly labeled historical Tessera event replay reached one temporary private viewer exactly once; read state persisted and viewer data was deleted afterward. No genuine new production event notice has been delivered. |
@@ -26,7 +26,8 @@ Updated 14 December 2026. Status reflects verified behavior, not the presence of
 | Developer API and OpenAPI | Implemented and verified | Six signed-out live response schemas passed; API and public app share registry and evaluator. |
 | Distributed rate limiting | Not implemented | Current request guard is process-local and cannot enforce a global limit across serverless instances. |
 | Email notifications | Not implemented | No authorized delivery provider is configured; in-app notices are the supported channel. |
-| Premium cinematic landing | Partially implemented | The hero, scroll-linked 3D rights decomposition and Tessera evidence transformation are built and live on a Vercel preview. The remaining sections and workspace still require redesign. |
-| Full responsive and motion audit of replacement | Partially implemented | The three-scene preview passed a six-width Chromium sweep and a continuous 61.8-second recording. A complete-site audit remains. |
-| Production dependency and secret audit | Implemented and verified for prior release | Zero published production dependency vulnerabilities; `.env.local` ignored and staged secret scan clear. Repeat after the new release. |
+| Cinematic landing and professional workspace | Implemented and browser verified; owner review pending | Production contains the hero, 3D rights decomposition, issuer comparison, five investor chapters, evidence transformation, actual workspace gallery, live RightsGate Web Component, dated evidence activity and closing scene. The workspace retains its analytical routes. |
+| Full responsive and motion audit | Implemented and verified | Production Chromium verified six widths, moving tickers and evidence cards, scroll-linked chapters, interactive comparison and gallery, reduced motion, eight major routes, zero page errors and zero horizontal overflow. |
+| Production dependency and secret audit | Implemented and verified | `npm audit --omit=dev` reported zero published vulnerabilities; `.env.local` is ignored, staged credential scan found zero matches, and the production key remains server-side. |
+| Production deployment and functional regression | Implemented and verified | Deployment `dpl_FeLQj4RTkmTTdrB2p4B855mWVYQe` is READY on the public alias; 21 mechanism tests, six production OpenAPI checks, the signed-out investor journey, private watchlist, live wallet and separate-origin RightsGate passed. |
 | Official demo and submission | Approval blocked | No official demo or submission may begin before product approval. |
