@@ -11,6 +11,7 @@ await page.goto(baseUrl + '/');
 await page.keyboard.press('Tab');
 result.skipLinkVisible = await page.getByRole('link', { name: 'Skip to main content' }).evaluate(element => element.getBoundingClientRect().top >= 0 && document.activeElement === element);
 await page.keyboard.press('Enter');
+await page.waitForURL(url => url.hash === '#main-content');
 result.skipLinkTargetsMain = await page.evaluate(() => location.hash === '#main-content' && document.activeElement?.id === 'main-content');
 
 await page.goto(baseUrl + '/assets');

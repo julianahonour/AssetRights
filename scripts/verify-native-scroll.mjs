@@ -133,6 +133,15 @@ try {
     await page.waitForURL(url => url.hash === "#main-content");
     assert.equal(await page.evaluate(() => document.activeElement?.id), "main-content");
 
+    await page.getByRole("button", { name: "Contractual clause" }).click({ timeout: 60_000 });
+    assert.equal(await page.getByRole("button", { name: "Contractual clause" }).getAttribute("aria-pressed"), "true");
+    await page.getByRole("button", { name: /Redemption$/, exact: false }).filter({ hasText: "04" }).click();
+    await page.getByRole("heading", { name: "Redemption", exact: true }).waitFor();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.waitForTimeout(160);
+    assert.equal(await page.locator(".intelligence-ticker-track").evaluate(el => getComputedStyle(el).animationName), "none");
+    await page.getByRole("button", { name: "Holder assessment" }).click();
+    await page.locator(".theatre-result").getByText("No verified deadline").waitFor();
     if (touch) {
       await page.getByText("Menu", { exact: true }).tap();
       const menu = page.getByRole("navigation", { name: "Mobile navigation" });
@@ -145,15 +154,6 @@ try {
       await page.waitForURL(url => url.pathname === "/", { timeout: 60_000 });
       await page.getByRole("heading", { level: 1, name: /Know what you buy/ }).waitFor();
     }
-    await page.getByRole("button", { name: "Contractual clause" }).click();
-    assert.equal(await page.getByRole("button", { name: "Contractual clause" }).getAttribute("aria-pressed"), "true");
-    await page.getByRole("button", { name: /Redemption$/, exact: false }).filter({ hasText: "04" }).click();
-    await page.getByRole("heading", { name: "Redemption", exact: true }).waitFor();
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.waitForTimeout(160);
-    assert.equal(await page.locator(".intelligence-ticker-track").evaluate(el => getComputedStyle(el).animationName), "none");
-    await page.getByRole("button", { name: "Holder assessment" }).click();
-    await page.locator(".theatre-result").getByText("No verified deadline").waitFor();
     console.log(JSON.stringify({ width, input: touch ? "CDP touch events" : "Playwright wheel", heroHeight: geometry.hero, documentScrollRange: geometry.max, sectionsReached: seen.size, canvas, splitChanged, footerAndBack: true, viewportResize: true, reducedMotion: true }));
     await page.close();
   }
