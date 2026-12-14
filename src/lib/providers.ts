@@ -1,17 +1,18 @@
 import "server-only";
 import { assets, byMint } from "./registry";
-import { formatRawBalance, sumUsd } from "./engine";
+import { formatRawBalance, sumUsd, validatedReferenceValue } from "./engine";
 import { currentAssessments } from "./reviewed-assessments";
 import { parseMintState } from "./solana-mint";
+import { mergeTokenAccountResponses } from "./solana-wallet";
 
 const CG = "https://pro-api.coingecko.com/api/v3";
 const TOKEN_2022 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
 const TOKEN_CLASSIC = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 
-async function coingecko(path: string, cache: "short" | "none" = "short"): Promise<unknown> {
+async function coingecko(path: string, _cache: "short" | "none" = "short"): Promise<unknown> {
   const key = process.env.COINGECKO_PRO_API_KEY;
   if (!key) throw new Error("CoinGecko is not configured");
-  const response = await fetch(CG + path, { headers: { "x-cg-pro-api-key": key, Accept: "application/json" }, ...(cache === "none" ? { cache: "no-store" as const } : { next: { revalidate: 60 } }), signal: AbortSignal.timeout(12000) });
+  const response = await fetch(CG + path, { headers: { "x-cg-pro-api-key": key, Accept: "application/json" }, cache: "no-store", signal: AbortSignal.timeout(12000) });
   if (!response.ok) throw new Error(`CoinGecko returned ${response.status}`);
   return response.json();
 }
@@ -66,18 +67,8 @@ export async function mintState(mint: string) {
 
 async function tokenAccounts(address: string) {
   const programs = [TOKEN_CLASSIC, TOKEN_2022];
-  const results = await Promise.all(programs.map(programId => rpc("getTokenAccountsByOwner", [address, { programId }, { encoding: "jsonParsed", commitment: "finalized" }])));
-  const balances = new Map<string, { raw: bigint; decimals: number }>();
-  for (const result of results) for (const account of result.value ?? []) {
-    const info = account.account?.data?.parsed?.info;
-    if (!info?.mint || !info?.tokenAmount?.amount) continue;
-    const decimals = info.tokenAmount.decimals;
-    if (!Number.isInteger(decimals) || decimals < 0 || decimals > 18) continue;
-    const previous = balances.get(info.mint);
-    if (previous && previous.decimals !== decimals) throw new Error("Conflicting token decimals");
-    balances.set(info.mint, { raw: (previous?.raw ?? 0n) + BigInt(info.tokenAmount.amount), decimals });
-  }
-  return balances;
+  const results = await Promise.allSettled(programs.map(programId => rpc("getTokenAccountsByOwner", [address, { programId }, { encoding: "jsonParsed", commitment: "finalized" }])));
+  return mergeTokenAccountResponses(results.map(result => result.status === "fulfilled" ? { status: "fulfilled" as const, value: result.value } : { status: "rejected" as const }));
 }
 
 export async function walletExposure(address: string) {
@@ -86,24 +77,30 @@ export async function walletExposure(address: string) {
     walletMarketBalances(address),
     tokenAccounts(address)
   ]);
-  if (chainResult.status === "rejected") throw chainResult.reason;
-  const chain = chainResult.value;
+  const chain = chainResult.status === "fulfilled" ? chainResult.value : { balances: new Map<string, { raw: bigint; decimals: number }>(), complete: false, available: false };
   const cg = cgResult.status === "fulfilled" ? cgResult.value : { balances: [] as CGBalance[], reportedHoldings: null, sourceUpdatedAt: null, complete: false };
   const cgByMint = new Map(cg.balances.map(x => [x.address, x]));
   const assessments = await currentAssessments(assets);
   const holdings = assets.map(asset => {
-    const account = chain.get(asset.mint);
+    const account = chain.balances.get(asset.mint);
     const raw = account?.raw ?? 0n;
     const quote = cgByMint.get(asset.mint);
-    const quoteMatches = quote?.balance_raw === raw.toString() && quote?.decimals === account?.decimals;
+    const validMarketValue = quote && quote.balance_raw === raw.toString() && quote.decimals === account?.decimals
+      ? validatedReferenceValue(raw.toString(), account?.decimals ?? 0, quote.price_usd)
+      : null;
+    const validPrice = quote && validatedReferenceValue("1" + "0".repeat(account?.decimals ?? 0), account?.decimals ?? 0, quote.price_usd) !== null;
     const entitlement = assessments.get(asset.id)!.assessment;
-    return { assetId: asset.id, name: asset.name, mint: asset.mint, identity: asset.identity, amountRaw: raw.toString(), balance: formatRawBalance(raw.toString(), account?.decimals ?? 0), priceUsd: quoteMatches ? quote?.price_usd ?? null : null, referenceValueUsd: quoteMatches ? quote?.value_usd ?? null : null, quoteAvailable: quoteMatches, entitlement: { state: entitlement.state, headline: entitlement.headline, deadline: entitlement.deadline, ruleMonitored: Boolean(asset.rule) } };
+    return { assetId: asset.id, name: asset.name, mint: asset.mint, identity: asset.identity, amountRaw: raw.toString(), balance: formatRawBalance(raw.toString(), account?.decimals ?? 0), priceUsd: validPrice ? quote?.price_usd ?? null : null, referenceValueUsd: validMarketValue, quoteAvailable: validMarketValue !== null, entitlement: { state: entitlement.state, headline: entitlement.headline, deadline: entitlement.deadline, ruleMonitored: Boolean(asset.rule) } };
   }).filter(x => BigInt(x.amountRaw) > 0n);
   const exposure = (dimension: "issuer" | "underlying") => [...new Set(holdings.map(holding => byMint(holding.mint)![dimension]))].map(name => {
     const matching = holdings.filter(holding => byMint(holding.mint)![dimension] === name);
     const quoted = matching.flatMap(holding => holding.referenceValueUsd === null ? [] : [holding.referenceValueUsd]);
     return { name, holdingCount: matching.length, quotedHoldingCount: quoted.length, referenceValueUsd: quoted.length ? sumUsd(quoted) : null };
   });
-  const unrecognized = [...chain.entries()].filter(([mint, account]) => account.raw > 0n && !byMint(mint)).length;
-  return { address, holdings, exposureByIssuer: exposure("issuer"), exposureByUnderlying: exposure("underlying"), unrecognizedMintCount: unrecognized, observedAt: new Date().toISOString(), marketUpdatedAt: cg.sourceUpdatedAt, marketCoverage: cgResult.status === "rejected" ? "unavailable" : cg.complete ? "complete" : "partial", marketSource: "CoinGecko", balanceSource: "Solana mainnet RPC", note: cgResult.status === "rejected" ? "CoinGecko market data is unavailable. Solana balances and reviewed rights remain available; no reference values are shown." : "Reference market values are not executable proceeds or legal claim values. Group totals include quoted holdings only." };
+  const unrecognized = [...chain.balances.entries()].filter(([mint, account]) => account.raw > 0n && !byMint(mint)).length;
+  const pricedCount = holdings.filter(holding => holding.quoteAvailable).length;
+  const chainObservationStatus = !chain.available ? "unavailable" : chain.complete ? "complete" : "partial";
+  const valuationStatus = cgResult.status === "rejected" || pricedCount === 0 ? "unavailable" : pricedCount === holdings.length && cg.complete ? "complete" : "partial";
+  const unsupportedOnly = chain.available && holdings.length === 0 && unrecognized > 0;
+  return { address, holdings, exposureByIssuer: exposure("issuer"), exposureByUnderlying: exposure("underlying"), unrecognizedMintCount: chain.available ? unrecognized : null, observedAt: chain.available ? new Date().toISOString() : null, chainObservationStatus, walletStatus: !chain.available ? "observation_unavailable" : !chain.complete ? "partial_observation" : unsupportedOnly ? "unsupported_assets_only" : holdings.length ? "supported_holdings_observed" : "no_supported_holdings_observed", valuationStatus, unpricedHoldingCount: holdings.length - pricedCount, marketUpdatedAt: cg.sourceUpdatedAt, marketCoverage: valuationStatus, marketProviderCoverage: cgResult.status === "rejected" ? "unavailable" : cg.complete ? "complete" : "partial", marketSource: "CoinGecko", balanceSource: "Solana mainnet RPC", note: !chain.available ? "Solana account observations are unavailable. No empty-wallet conclusion can be made." : !chain.complete ? "Only some Solana token programs responded. Displayed supported holdings are partial." : cgResult.status === "rejected" ? "CoinGecko market data is unavailable. Solana balances and reviewed rights remain available; no reference values are shown." : valuationStatus === "partial" ? "Partial reference market value is shown for priced holdings only. Unpriced holdings are excluded." : "Reference market values are not executable proceeds or legal claim values." };
 }

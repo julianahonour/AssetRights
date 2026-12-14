@@ -24,9 +24,11 @@ export async function POST(request: Request) {
   if (!parsed.success || !assets.some(asset => asset.id === parsed.data.assetId)) return NextResponse.json({ error: "Unsupported asset" }, { status: 400 });
   const existing = readViewerSession((await cookies()).get(viewerCookie)?.value);
   const session = existing ? { id: existing, cookie: null } : createViewerSession();
-  await sql.query("INSERT INTO viewers(id) VALUES ($1) ON CONFLICT DO NOTHING", [session.id]);
-  await sql.query("INSERT INTO watchlists(viewer_id,asset_id) VALUES ($1,$2) ON CONFLICT DO NOTHING", [session.id, parsed.data.assetId]);
-  await sql.query("INSERT INTO monitoring_subscriptions(viewer_id,asset_id) VALUES ($1,$2) ON CONFLICT (viewer_id,asset_id,channel) DO UPDATE SET unsubscribed_at=NULL", [session.id, parsed.data.assetId]);
+  await sql.transaction(tx => [
+    tx.query("INSERT INTO viewers(id) VALUES ($1) ON CONFLICT DO NOTHING", [session.id]),
+    tx.query("INSERT INTO watchlists(viewer_id,asset_id) VALUES ($1,$2) ON CONFLICT DO NOTHING", [session.id, parsed.data.assetId]),
+    tx.query("INSERT INTO monitoring_subscriptions(viewer_id,asset_id) VALUES ($1,$2) ON CONFLICT (viewer_id,asset_id,channel) DO UPDATE SET unsubscribed_at=NULL", [session.id, parsed.data.assetId])
+  ]);
   const response = NextResponse.json({ saved: true, assetId: parsed.data.assetId });
   if (session.cookie) response.cookies.set(viewerCookie, session.cookie, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 60 * 60 * 24 * 365, path: "/" });
   return response;
@@ -39,8 +41,10 @@ export async function DELETE(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   const id = readViewerSession((await cookies()).get(viewerCookie)?.value);
   if (id) {
-    await sql.query("DELETE FROM watchlists WHERE viewer_id=$1 AND asset_id=$2", [id, parsed.data.assetId]);
-    await sql.query("UPDATE monitoring_subscriptions SET unsubscribed_at=now() WHERE viewer_id=$1 AND asset_id=$2", [id, parsed.data.assetId]);
+    await sql.transaction(tx => [
+      tx.query("DELETE FROM watchlists WHERE viewer_id=$1 AND asset_id=$2", [id, parsed.data.assetId]),
+      tx.query("UPDATE monitoring_subscriptions SET unsubscribed_at=now() WHERE viewer_id=$1 AND asset_id=$2", [id, parsed.data.assetId])
+    ]);
   }
   return NextResponse.json({ saved: false, assetId: parsed.data.assetId });
 }

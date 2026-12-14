@@ -11,10 +11,15 @@ type Result = {
   holdings: Holding[];
   exposureByIssuer: Exposure[];
   exposureByUnderlying: Exposure[];
-  unrecognizedMintCount: number;
-  observedAt: string;
+  unrecognizedMintCount: number | null;
+  observedAt: string | null;
+  chainObservationStatus: "complete" | "partial" | "unavailable";
+  walletStatus: string;
+  valuationStatus: "complete" | "partial" | "unavailable";
+  unpricedHoldingCount: number;
   marketUpdatedAt: string | null;
   marketCoverage: "complete" | "partial" | "unavailable";
+  marketProviderCoverage: "complete" | "partial" | "unavailable";
   note: string;
 };
 
@@ -55,14 +60,17 @@ export default function WalletPage() {
     {error && <p className="form-error" role="alert">{error}</p>}
     {result && <div className="results">
       <section className="card"><h2>Supported holdings</h2>
-        {result.marketCoverage === "unavailable" && <div className="notice" role="status">CoinGecko market data is unavailable. Solana-verified balances and rights are shown without reference values.</div>}
+        {result.marketProviderCoverage === "unavailable" && <div className="notice" role="status">CoinGecko market data is unavailable. Solana-verified balances and rights are shown without reference values.</div>}
+        {result.marketProviderCoverage !== "unavailable" && result.marketCoverage === "unavailable" && <div className="notice" role="status">No valid CoinGecko reference quote is available for the observed supported holdings.</div>}
+        {result.marketCoverage === "partial" && <div className="notice" role="status">Partial reference market value · {result.unpricedHoldingCount} supported holding(s) are unpriced.</div>}
+        {result.chainObservationStatus !== "complete" && <div className="notice" role="status">{result.chainObservationStatus === "unavailable" ? "Current Solana observation unavailable. No empty-wallet conclusion can be made." : "Partial Solana observation · some token account data could not be retrieved."}</div>}
         {result.holdings.length ? result.holdings.map(holding => <div className="asset-row wallet-holding-row" key={holding.mint}>
           <div><Link href={`/assets/${holding.assetId}`}><strong>{holding.name}</strong></Link><small className="mono">{holding.mint}</small></div>
           <span>{holding.balance} tokens</span>
           <span>{formatReferenceUsd(holding.referenceValueUsd)}</span>
           <span className={`status ${holding.identity !== "verified" ? "partial" : ""}`}>{holding.identity}</span>
-        </div>) : <div className="empty">No supported holdings found in this wallet. This does not mean the wallet is empty.</div>}
-        <p className="caption">{result.unrecognizedMintCount} other mint(s) have no AssetRights assessment. Checked {result.observedAt.slice(0, 16)} UTC. CoinGecko reported-page retrieval: {result.marketCoverage}{result.marketUpdatedAt ? `; source updated ${result.marketUpdatedAt}` : ""}. This does not establish coverage of every Solana token account. {result.note}</p>
+        </div>) : <div className="empty">{result.walletStatus === "observation_unavailable" ? "Current wallet holdings could not be observed." : result.walletStatus === "unsupported_assets_only" ? "No supported AssetRights holdings were found. This wallet has other token mints without an AssetRights assessment." : result.walletStatus === "no_supported_holdings_observed" ? "No supported holdings were observed in the successfully retrieved token accounts." : "No supported holdings were found in the available partial account observations."}</div>}
+        <p className="caption">{result.unrecognizedMintCount === null ? "Other mint count unavailable." : `${result.unrecognizedMintCount} other mint(s) have no AssetRights assessment.`} {result.observedAt ? `Checked ${result.observedAt.slice(0, 16)} UTC.` : "No successful current chain observation."} CoinGecko valuation coverage: {result.valuationStatus}{result.marketUpdatedAt ? `; source updated ${result.marketUpdatedAt}` : ""}. This does not establish coverage of every Solana token account. {result.note}</p>
       </section>
       {result.holdings.length > 0 && <section className="card"><h2>Entitlement status for these holdings</h2><p className="caption">Each status uses the same source-backed rules as the asset assessment. A monitored rule does not mean an action window is open.</p>{result.holdings.map(holding => <div className="asset-row wallet-entitlement-row" key={`entitlement-${holding.mint}`}><div><Link href={`/assets/${holding.assetId}`}><strong>{holding.name}</strong></Link><small>{holding.entitlement.ruleMonitored ? "Reviewed entitlement rule" : "Holder-action terms under review"}</small></div><span>{holding.entitlement.headline}</span><span>{holding.entitlement.deadline ? `Deadline ${holding.entitlement.deadline}` : "No verified deadline"}</span><Link href={`/assets/${holding.assetId}`}>Inspect asset evidence ↗</Link></div>)}</section>}
       {result.holdings.length > 0 && <><ExposureGroup title="Exposure by underlying" rows={result.exposureByUnderlying}/><ExposureGroup title="Exposure by issuer" rows={result.exposureByIssuer}/></>}

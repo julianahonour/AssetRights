@@ -73,7 +73,7 @@
         if (!controller.signal.aborted) this.message("Disclosure temporarily unavailable", "The assessment could not be retrieved. Check the mint and try again.", true);
       }
     }
-    render({ asset, assessment, evidence, assessmentVersion, generatedAt }) {
+    render({ asset, assessment, evidence, assessmentVersion, generatedAt, blockchain, market, verification }) {
       const panel = this.frame();
       panel.append(el("div", "eyebrow", "RightsGate by AssetRights"));
       const top = el("div", "top");
@@ -81,6 +81,9 @@
       heading.append(el("h2", "", asset.name), el("p", "sub", `${asset.issuer} · ${asset.underlying}`), el("div", "mint", `Solana mint ${asset.mint}`));
       top.append(heading, el("span", "badge", asset.identity === "verified" ? "Issuer mint confirmed" : "Issuer mint pending"));
       panel.append(top);
+      const freshness = el("p", "caption", `Current Solana observation: ${blockchain?.status === "observed" ? `observed${blockchain.slot != null ? ` at slot ${blockchain.slot}` : ""}` : blockchain?.status === "account_not_found" ? "mint account not found" : "unavailable"}. ${market?.status === "available" ? `CoinGecko retrieved ${market.originalRetrievedAt || "time unavailable"}; underlying market timestamp ${market.underlyingTimestampStatus === "not_provided_by_provider" ? "not provided" : market.underlyingMarketTimestamp || "unavailable"}.` : "Current CoinGecko market information unavailable."} Assessment ${verification?.assessmentSource || "unavailable"}${verification?.assessmentVersion ? ` · ${verification.assessmentVersion}` : ""}; reviewer timestamp ${verification?.assessmentReviewedAt || "unavailable"}.`);
+      freshness.setAttribute("role", "status");
+      panel.append(freshness);
       if (asset.legalIssuer) panel.append(el("p", "", `Legal issuer: ${asset.legalIssuer}`));
       panel.append(el("p", "", `Instrument: ${asset.instrument}`));
       const fields = [["Ownership of the underlying asset", asset.directOwnership], ["Voting rights", asset.voting], ["Dividends or other distributions", asset.distributions], ["Selling or redeeming the token", asset.redemption]];

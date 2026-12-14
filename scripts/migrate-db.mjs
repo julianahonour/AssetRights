@@ -21,4 +21,20 @@ for (const name of migrations) {
   await sql.query('INSERT INTO schema_migrations(version) VALUES ($1) ON CONFLICT DO NOTHING', [name]);
   console.log(`Applied ${name}`);
 }
-console.log(`Schema current: ${migrations.length} migrations`);
+const applied = await sql.query('SELECT version FROM schema_migrations ORDER BY version');
+if (applied.length !== migrations.length || migrations.some((name, index) => applied[index]?.version !== name)) {
+  console.error('Production schema verification failed: migration versions do not match this checkout');
+  process.exit(1);
+}
+const structure = await sql.query(`SELECT
+  to_regclass('public.source_observations') IS NOT NULL AS observations_table,
+  to_regclass('public.source_monitoring_locks') IS NOT NULL AS source_locks_table,
+  EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='monitoring_runs' AND column_name='workflow_run_id') AS workflow_run_column,
+  EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname='public' AND indexname='monitoring_runs_one_active') AS active_run_guard,
+  EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname='public' AND indexname='monitoring_runs_workflow_run_unique') AS workflow_run_guard`);
+const schema = structure[0];
+if (!schema || Object.values(schema).some(value => value !== true)) {
+  console.error('Production schema verification failed: monitoring integrity structures are incomplete');
+  process.exit(1);
+}
+console.log(`Production schema verification passed: ${migrations.length} migrations and all monitoring integrity structures`);

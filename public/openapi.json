@@ -617,14 +617,30 @@
               "null"
             ]
           },
-          "retrievedAt": {
+          "originalRetrievedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "servedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cacheAgeSeconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "freshness": {
+            "type": "string",
+            "enum": ["current_request", "cached"]
+          },
+          "underlyingTimestampStatus": {
+            "type": "string",
+            "enum": ["not_provided_by_provider", "available"]
           },
           "source": {
             "type": "string"
           },
-          "marketTimestamp": {
+          "underlyingMarketTimestamp": {
             "type": [
               "string",
               "null"
@@ -634,67 +650,43 @@
         "required": [
           "status",
           "coinId",
-          "retrievedAt",
+          "originalRetrievedAt",
+          "servedAt",
+          "cacheAgeSeconds",
+          "freshness",
           "source",
-          "marketTimestamp"
+          "underlyingMarketTimestamp",
+          "underlyingTimestampStatus"
         ],
         "additionalProperties": false
       },
       "Blockchain": {
         "type": "object",
         "properties": {
-          "ownerProgram": {
-            "type": "string"
+          "status": {
+            "type": "string",
+            "enum": ["observed", "account_not_found"]
           },
-          "decimals": {
-            "type": [
-              "integer",
-              "null"
-            ]
+          "details": {
+            "type": ["object", "null"],
+            "description": "Current parsed mint observation when present"
           },
-          "supplyRaw": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "mintAuthority": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "freezeAuthority": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "extensionTypes": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
+          "reason": { "type": "string" },
           "slot": {
-            "type": "integer"
+            "type": ["integer", "null"]
           },
           "observedAt": {
-            "type": "string",
+            "type": ["string", "null"],
             "format": "date-time"
           }
         },
         "required": [
-          "ownerProgram",
-          "decimals",
-          "supplyRaw",
-          "mintAuthority",
-          "freezeAuthority",
-          "extensionTypes",
+          "status",
+          "details",
           "slot",
           "observedAt"
         ],
-        "additionalProperties": false
+        "additionalProperties": true
       },
       "ProviderUnavailable": {
         "type": "object",
@@ -705,7 +697,8 @@
           },
           "reason": {
             "type": "string"
-          }
+          },
+          "observedAt": { "type": ["string", "null"], "format": "date-time" }
         },
         "required": [
           "status",
@@ -791,6 +784,39 @@
               }
             ]
           },
+          "verification": {
+            "type": "object",
+            "properties": {
+              "issuerMintConfirmation": { "type": "string", "enum": ["verified", "cross_checked", "candidate"] },
+              "issuerEvidenceReview": {
+                "type": "object",
+                "properties": {
+                  "status": { "type": "string", "enum": ["source_linked", "unavailable"] },
+                  "latestSourceAccessedAt": { "type": ["string", "null"], "format": "date" }
+                },
+                "required": ["status", "latestSourceAccessedAt"],
+                "additionalProperties": false
+              },
+              "currentBlockchainObservation": { "type": "string", "enum": ["observed", "account_not_found", "unavailable"] },
+              "marketObservation": { "type": "string", "enum": ["available", "unavailable"] },
+              "assessmentSource": { "type": "string", "enum": ["reviewed_database", "committed_baseline", "unavailable"] },
+              "assessmentVersion": { "type": ["string", "null"] },
+              "assessmentReviewedAt": { "type": ["string", "null"], "format": "date-time" },
+              "assessmentEvaluationAt": { "type": "string", "format": "date-time" }
+            },
+            "required": ["issuerMintConfirmation", "issuerEvidenceReview", "currentBlockchainObservation", "marketObservation", "assessmentSource", "assessmentVersion", "assessmentReviewedAt", "assessmentEvaluationAt"],
+            "additionalProperties": false
+          },
+          "entitlementContext": {
+            "type": "object",
+            "properties": {
+              "assetLevelConditions": { "type": ["object", "string"], "description": "Issuer condition evidence or unresolved status" },
+              "holderEligibility": { "type": "string", "enum": ["eligible", "ineligible", "unknown", "conflicting"] },
+              "verifiedDeadline": { "type": ["string", "null"], "format": "date-time" }
+            },
+            "required": ["assetLevelConditions", "holderEligibility", "verifiedDeadline"],
+            "additionalProperties": false
+          },
           "generatedAt": {
             "type": "string",
             "format": "date-time"
@@ -805,6 +831,8 @@
           "evidence",
           "market",
           "blockchain",
+          "verification",
+          "entitlementContext",
           "generatedAt"
         ],
         "additionalProperties": false
@@ -997,13 +1025,17 @@
             }
           },
           "unrecognizedMintCount": {
-            "type": "integer",
+            "type": ["integer", "null"],
             "description": "Distinct Solana mints with positive balances and no AssetRights assessment"
           },
           "observedAt": {
-            "type": "string",
+            "type": ["string", "null"],
             "format": "date-time"
           },
+          "chainObservationStatus": { "type": "string", "enum": ["complete", "partial", "unavailable"] },
+          "walletStatus": { "type": "string", "enum": ["observation_unavailable", "partial_observation", "unsupported_assets_only", "supported_holdings_observed", "no_supported_holdings_observed"] },
+          "valuationStatus": { "type": "string", "enum": ["complete", "partial", "unavailable"] },
+          "unpricedHoldingCount": { "type": "integer", "minimum": 0 },
           "marketUpdatedAt": {
             "type": [
               "string",
@@ -1018,6 +1050,7 @@
               "unavailable"
             ]
           },
+          "marketProviderCoverage": { "type": "string", "enum": ["complete", "partial", "unavailable"] },
           "marketSource": {
             "type": "string"
           },
@@ -1035,8 +1068,13 @@
           "exposureByUnderlying",
           "unrecognizedMintCount",
           "observedAt",
+          "chainObservationStatus",
+          "walletStatus",
+          "valuationStatus",
+          "unpricedHoldingCount",
           "marketUpdatedAt",
           "marketCoverage",
+          "marketProviderCoverage",
           "marketSource",
           "balanceSource",
           "note"

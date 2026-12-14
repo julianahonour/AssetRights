@@ -51,3 +51,14 @@ export function sumUsd(values: string[]): string {
   const fraction = (total % 10n ** BigInt(scale)).toString().padStart(scale, "0").replace(/0+$/, "");
   return fraction ? `${whole}.${fraction}` : whole.toString();
 }
+
+/** Validate provider decimal strings and compute a precise reference value. */
+export function validatedReferenceValue(rawBalance: string, decimals: number, price: unknown): string | null {
+  if (typeof price !== "string" || !/^(?:0|[1-9]\d{0,11})(?:\.\d{1,18})?$/.test(price) || !Number.isInteger(decimals) || decimals < 0 || decimals > 18 || !/^\d+$/.test(rawBalance)) return null;
+  const [whole, fraction = ""] = price.split(".");
+  const priceScaled = BigInt(whole) * 10n ** 18n + BigInt(fraction.padEnd(18, "0"));
+  const valueScaled = BigInt(rawBalance) * priceScaled / 10n ** BigInt(decimals);
+  const units = valueScaled / 10n ** 18n;
+  const remainder = (valueScaled % 10n ** 18n).toString().padStart(18, "0").replace(/0+$/, "");
+  return remainder ? `${units}.${remainder}` : units.toString();
+}

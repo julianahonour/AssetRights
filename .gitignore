@@ -162,3 +162,5 @@ __pycache__/
 .nx/workspace-data
 .nx/migrate-runs
 .vercel/
+.vercel
+.env*

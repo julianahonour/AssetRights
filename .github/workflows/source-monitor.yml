@@ -1,28 +1,40 @@
-name: Issuer source check
+name: Scheduled issuer monitoring
 on:
-  schedule:
-    - cron: "17 9 * * *"
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: assetrights-source-monitor
+  cancel-in-progress: false
 jobs:
-  check:
+  monitor:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
-      - name: Compare allowlisted documents
-        id: source_check
-        continue-on-error: true
-        run: python3 scripts/check_sources_ci.py
-      - name: Preserve metadata report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: issuer-source-check
-          path: source_check_report.json
-          if-no-files-found: ignore
-          retention-days: 30
-      - name: Require review of source changes or check failures
-        if: steps.source_check.outcome != 'success'
-        run: exit 1
+      - name: Sign scheduled or manual invocation
+        id: proof
+        env:
+          MONITOR_SECRET: ${{ secrets.CRON_SECRET }}
+          INVOCATION_KIND: manual
+          WORKFLOW_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          test -n "$MONITOR_SECRET"
+          timestamp=$(date +%s)
+          signature=$(node -e 'const c=require("node:crypto"); process.stdout.write(c.createHmac("sha256",process.env.MONITOR_SECRET).update(`${process.env.INVOCATION_KIND}\n${process.env.WORKFLOW_RUN_ID}\n${process.argv[1]}`).digest("hex"))' "$timestamp")
+          printf 'timestamp=%s\nsignature=%s\n' "$timestamp" "$signature" >> "$GITHUB_OUTPUT"
+      - name: Invoke AssetRights monitor
+        env:
+          MONITOR_SECRET: ${{ secrets.CRON_SECRET }}
+          INVOCATION_KIND: manual
+          WORKFLOW_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+          INVOCATION_TIME: ${{ steps.proof.outputs.timestamp }}
+          INVOCATION_SIGNATURE: ${{ steps.proof.outputs.signature }}
+        run: >-
+          curl --fail --silent --show-error --max-time 55
+          --retry 2 --retry-delay 2
+          -H "Authorization: Bearer $MONITOR_SECRET"
+          -H "X-AssetRun-Id: $WORKFLOW_RUN_ID"
+          -H "X-AssetRun-Kind: $INVOCATION_KIND"
+          -H "X-AssetRun-Time: $INVOCATION_TIME"
+          -H "X-AssetRun-Signature: $INVOCATION_SIGNATURE"
+          https://assetrights.vercel.app/api/cron/monitor

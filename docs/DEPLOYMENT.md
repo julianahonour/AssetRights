@@ -1,11 +1,16 @@
 # Deployment
 
+## Current reliability release
+
+The existing AssetRights Vercel project is accessible as `julianahonour20-8470/assetrights` under `julianahonour20-8470s-projects`. Authenticated commands must use `--global-config /home/sopski/.vercel-accounts/assetrights` and the explicit project scope. The shared default Vercel configuration is reserved for KinShield and must not be used. The project has no Git repository connection, so GitHub pushes do not publish automatically. The user configured GitHub Actions secrets `DATABASE_URL_UNPOOLED` and `CRON_SECRET`. The migration workflow runs on pushes changing database migrations; the monitor workflow is manual-only until its first production diagnostic succeeds. The existing Vercel domain, project and production environment variables are retained.
+
 - Production application: https://assetrights.vercel.app
 - Vercel project: `assetrights`
 - Verified deployment: `dpl_3UC8zrUza6CmxNP8B6NvAvxPxBUo`, 13 December 2026 UTC
+- Current production rollback target verified before this release: `dpl_23StD1H2DW5zSbzpE7Upap8QzmmT`, Ready with `assetrights.vercel.app` alias on 14 December 2026.
 - Source commit: `8047fdf` on `main`
 
-The Vercel project uses the Next.js framework preset. `COINGECKO_PRO_API_KEY` is stored as a sensitive production environment variable; it is never sent to the browser. `SOLANA_RPC_URL` is optional and defaults to Solana's public mainnet RPC endpoint. Vercel Authentication is disabled for signed-out public access. Neon Free PostgreSQL and one daily Vercel Cron job are configured in production; see [Neon monitoring](NEON_MONITORING.md) for schema, review and verification details.
+The Vercel project uses the Next.js framework preset. `COINGECKO_PRO_API_KEY` is stored as a sensitive production environment variable; it is never sent to the browser. `SOLANA_RPC_URL` is optional and defaults to Solana's public mainnet RPC endpoint. Vercel Authentication is disabled for signed-out public access. Neon Free PostgreSQL remains the database; the once-daily Vercel Cron has been removed. See [Neon monitoring](NEON_MONITORING.md) for the GitHub Actions cadence and production verification gates.
 
 The Neon backend was deployed from commit `7f25ab1` as `dpl_G6NGQypB8n4re2sBKxRaBBs8jBER`. Production watchlist save, read and deletion and an authenticated source-check invocation succeeded. The motion frontend from commit `a6de229` was deployed as `dpl_CsXh4pu6bMr7TgcxataRiDFwJef2`. Release `e900be7` corrected an asynchronous watchlist loading race and clarified partial asset coverage; the full signed-out production browser journey passed, including a confirmed Neon save and later Monitor-page read. Three completed monitoring runs are recorded, but the historical Vercel invocation metadata required to distinguish an automatic run from manual checks is unavailable on the free tier. No paid add-on was enabled.
 
@@ -33,6 +38,6 @@ Release `68af589` added the standalone RightsGate web component, a separate pre-
 
 ## Monitoring
 
-The repository's `Issuer source check` GitHub Actions workflow runs daily at 09:17 UTC and can be triggered manually. It compares the allowlisted Tessera terms and blog index and the PreStocks OpenAI product mint link and rights disclaimer with committed SHA-256 baselines, stores only a metadata artifact, and fails if a source changes or a check fails. A human must inspect and approve relevant changes before updating the baseline, structured rule, or public assessment. The three-source workflow succeeded as run `49042148742` on 12 December 2026.
+The source monitor now executes the shared production monitoring engine through `https://assetrights.vercel.app/api/cron/monitor`. The current workflow file is manual-only until its production diagnostic succeeds; afterwards, the signed GitHub Actions schedule is configured for every 30 minutes. The distinct CI workflow validates pull requests and pushes. The migration workflow applies `0006_source_observations.sql` from the direct Neon connection secret. Verify a successful diagnostic and matching persistent Neon run record before enabling automatic scheduling. See [Neon monitoring](NEON_MONITORING.md).
 
-This workflow is a source drift check. It is not a continuous entitlement event feed, notification system, or legal review service. The app's historical events and assessments are published from reviewed source records in the repository.
+Text changes create pending review candidates only. Monitoring is not an automatic legal review service: an authorized reviewer must inspect source evidence, applicability and effective dates before any condition assessment or investor notification changes.
