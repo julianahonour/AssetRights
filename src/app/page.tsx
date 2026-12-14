@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { preload } from "react-dom";
+import { BrandMark } from "@/components/brand-mark";
 import { assets, evidence } from "@/lib/registry";
 import { currentAssessment } from "@/lib/reviewed-assessments";
 import { CinematicInstrument } from "@/components/cinematic-story";
@@ -17,11 +19,12 @@ const prestocksSource = evidence.find(e => e.id === "prestocks-page")!;
 
 export const dynamic = "force-dynamic";
 export default async function Home() {
+  preload("/visuals/instrument.webp", { as: "image", fetchPriority: "high" });
   const [current, historicalEvents] = await Promise.all([currentAssessment(tessera), persistentEventsForAsset(tessera.id)]);
   const assessment = current.assessment;
   const event = current.eventEvidence;
   return <main className="landing-cinematic">
-    <section className="cinematic-hero"><div className="hero-atmosphere" aria-hidden="true"/><div className="cinematic-hero-content"><div className="hero-copy-cinematic"><p className="hero-context">Investor rights intelligence for tokenized assets</p><h1>Same underlying asset.<br/><em>Different investor rights.</em></h1><p>AssetRights reveals the ownership rights, redemption conditions and restrictions behind tokenized assets, and helps investors identify when their holdings may require action.</p><div className="hero-actions"><Link className="cinematic-button" href="/assets">Explore asset rights <span aria-hidden="true">↗</span></Link><Link className="cinematic-link" href="/wallet">Check a wallet ↗</Link></div><div className="hero-sponsors">Powered by <strong>CoinGecko</strong> market intelligence <span aria-hidden="true">/</span> <strong>Solana</strong> account verification</div></div><div className="hero-art"><div className="hero-art-frame"><div className="hero-art-glint"/><div className="hero-art-label label-top"><span>01 / EXACT INSTRUMENT</span><strong>{tessera.symbol}</strong><small>{tessera.mint.slice(0, 8)}…{tessera.mint.slice(-7)}</small></div><div className="hero-art-label label-bottom"><span>02 / HOLDER CONDITION</span><strong>{assessment.state === "window_open" ? "Action window open" : "Redemption unresolved"}</strong><small>{assessment.deadline ? `Verified deadline: ${assessment.deadline}` : "No verified deadline"}</small></div></div></div></div><div className="hero-bottom"><span>Issuer terms</span><span>Exact Solana mint</span><span>Reviewed conditions</span><MarketIntelligenceTicker mint={tessera.mint}/></div></section>
+    <section className="cinematic-hero"><div className="hero-atmosphere" aria-hidden="true"/><div className="cinematic-hero-content"><div className="hero-copy-cinematic"><h1>Know what <span>you buy.</span><br/> <em>Understand</em> <span>what you own.</span></h1><p>AssetRights connects tokenized assets with issuer terms, investor rights, redemption conditions and entitlement monitoring. Every finding leads back to evidence.</p><div className="hero-actions"><Link className="cinematic-button" href="/assets">Explore assets <span aria-hidden="true">↗</span></Link><Link className="cinematic-link" href="/wallet">Check a wallet ↗</Link></div><div className="hero-sponsors">Powered by <strong>CoinGecko</strong> market intelligence and <strong>Solana</strong> account verification.</div></div><div className="hero-art"><div className="hero-art-frame"><div className="hero-art-glint"/><div className="hero-art-label label-top"><span>01 / EXACT INSTRUMENT</span><strong>{tessera.symbol}</strong><small>{tessera.mint.slice(0, 8)}…{tessera.mint.slice(-7)}</small></div><div className="hero-art-label label-bottom"><span>02 / HOLDER CONDITION</span><strong>{assessment.state === "window_open" ? "Action window open" : "Redemption unresolved"}</strong><small>{assessment.deadline ? `Verified deadline: ${assessment.deadline}` : "No verified deadline"}</small></div></div></div></div><div className="hero-bottom"><span>Issuer terms</span><span>Exact Solana mint</span><span>Reviewed conditions</span><MarketIntelligenceTicker mint={tessera.mint}/></div></section>
 
     <div className="intelligence-ticker" aria-label="AssetRights intelligence process"><div className="intelligence-ticker-track">{[0,1].map(copy => <div className="intelligence-ticker-group" key={copy} aria-hidden={copy === 1}><span>EXACT MINT IDENTITY</span><span>ISSUER RIGHTS</span><span>CONDITIONAL ENTITLEMENTS</span><span>VERIFIED EVENTS</span><span>AFFECTED HOLDINGS</span><span>EVIDENCE TRACE</span></div>)}</div></div>
 
@@ -31,7 +34,7 @@ export default async function Home() {
 
     <CinematicComparison instruments={[prestocks, tessera]} sources={[prestocksSource, terms]}/>
 
-    <InvestorChapters asset={tessera} source={terms} assessmentHeadline={assessment.headline}/>
+    <InvestorChapters asset={tessera} source={terms} assessmentHeadline={assessment.headline} assessmentDeadline={assessment.deadline}/>
 
     <EvidenceTransformation asset={tessera} terms={terms} eventSource={evidence.find(item => item.id === "tessera-spacex-dec2")!} assessment={assessment} version={current.version} divestment={event?.divestment ?? "not_verified"} proceeds={event?.proceedsReceived ?? "not_verified"} start={event?.announcedStart ?? null}/>
 
@@ -45,6 +48,6 @@ export default async function Home() {
 
     <section className="cine-ecosystem"><div className="cinematic-wrap"><span>PRODUCTION TECHNOLOGY</span><div>CoinGecko <i/> Solana <i/> Neon PostgreSQL</div><small>Issuer and research organizations are evidence sources, not commercial partners or endorsers.</small></div></section>
 
-    <section className="cinematic-closing" aria-labelledby="closing-title"><div className="cinematic-wrap"><span className="closing-mark" aria-hidden="true">A<span>R</span></span><p className="cine-eyebrow">ASSET / RIGHTS / EVIDENCE</p><h2 id="closing-title">Know what you buy.<br/><i>Understand what you own.</i></h2><p>Inspect the exact instrument, the issuer's terms and the evidence behind every assessment.</p><div className="closing-actions"><Link className="cinematic-button" href="/assets">Explore asset rights ↗</Link><Link href="/wallet">Check a wallet ↗</Link><Link href="/evidence">Inspect evidence ↗</Link></div></div></section>
+    <section className="cinematic-closing" aria-labelledby="closing-title"><div className="cinematic-wrap"><BrandMark width={48} height={48}/><p className="cine-eyebrow">ASSET / RIGHTS / EVIDENCE</p><h2 id="closing-title">Know what you buy.<br/><i>Understand what you own.</i></h2><p>Inspect the exact instrument, the issuer's terms and the evidence behind every assessment.</p><div className="closing-actions"><Link className="cinematic-button" href="/assets">Explore asset rights ↗</Link><Link href="/wallet">Check a wallet ↗</Link><Link href="/evidence">Inspect evidence ↗</Link></div></div></section>
   </main>;
 }

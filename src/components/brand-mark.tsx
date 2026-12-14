@@ -1,3 +1,10 @@
-export function BrandMark() {
-  return <svg className="brand-symbol" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 5v10M20 15 7 28M20 15l13 13M7 28h26" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/><circle cx="20" cy="5" r="3" fill="currentColor"/><circle cx="7" cy="28" r="3" fill="currentColor"/><circle cx="33" cy="28" r="3" fill="currentColor"/><path d="M15 35h10" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/></svg>;
+export function BrandMark({ width = 30, height = 30, color = "currentColor" }) {
+  // Bar artwork from the original favicon in fecd5a0.
+  return <svg className="brand-symbol" width={width} height={height} viewBox="10 8 43 44" aria-hidden="true">
+    <g fill={color} transform="rotate(-24 32 32)">
+      <rect x="16" y="30" width="8" height="18" rx="4"/>
+      <rect x="28" y="20" width="8" height="28" rx="4"/>
+      <rect x="40" y="12" width="8" height="36" rx="4"/>
+    </g>
+  </svg>;
 }

@@ -16,7 +16,7 @@ export function CinematicComparison({ instruments, sources }: { instruments: [As
   const source = sources[selected];
   return <section className="cine-comparison" aria-labelledby="comparison-title">
     <div className="cinematic-wrap">
-      <div className="cine-comparison-heading"><div><p className="cine-eyebrow">ONE UNDERLYING / TWO INSTRUMENTS</p><h2 id="comparison-title">The company is the same.<br/><i>The claim is not.</i></h2></div><p>Two verified Solana mints reference SpaceX. Select either instrument to inspect what its issuer actually describes.</p></div>
+      <div className="cine-comparison-heading"><div><p className="cine-eyebrow">ONE UNDERLYING / TWO INSTRUMENTS</p><h2 id="comparison-title">Same underlying asset.<br/> <i>Different investor rights.</i></h2></div><p>Two verified Solana mints reference SpaceX. Select either instrument to inspect what its issuer actually describes.</p></div>
       <div className="cine-comparison-stage">
         <div className="cine-origin"><span>UNDERLYING REFERENCE</span><strong>SpaceX</strong><small>Reference company · not direct share ownership</small></div>
         <svg className="cine-branch" viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true"><path d="M500 0v42C500 95 218 75 218 180"/><path d="M500 42C500 95 782 75 782 180"/></svg>
@@ -32,16 +32,24 @@ type WalletHolding = { name: string; mint: string; balance: string; referenceVal
 type WalletResult = { holdings: WalletHolding[]; observedAt: string; marketCoverage: string };
 const exampleAddress = "shakRDxyKwaBbduqZTZt8Q4etTALbDLnAANStv9TLH3";
 
-export function InvestorChapters({ asset, source, assessmentHeadline }: { asset: Asset; source: Evidence; assessmentHeadline: string }) {
+export function InvestorChapters({ asset, source, assessmentHeadline, assessmentDeadline }: { asset: Asset; source: Evidence; assessmentHeadline: string; assessmentDeadline: string | null }) {
   const section = useRef<HTMLElement>(null);
   const walletRequested = useRef(false);
   const [active, setActive] = useState(0);
   const [wallet, setWallet] = useState<WalletResult | null>(null);
   const [walletState, setWalletState] = useState<"idle" | "loading" | "available" | "unavailable">("idle");
   useEffect(() => {
-    if (!section.current || innerWidth < 780 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const trigger = ScrollTrigger.create({ trigger: section.current, start: "top top+=76", end: "bottom bottom", onUpdate: self => setActive(Math.min(4, Math.floor(self.progress * 5))) });
-    return () => trigger.kill();
+    const target = section.current;
+    if (!target) return;
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      const trigger = ScrollTrigger.create({
+        trigger: target, start: "top 78%", end: "bottom 42%",
+        onUpdate: self => target.style.setProperty("--chapter-progress", String(self.progress))
+      });
+      return () => { trigger.kill(); target.style.removeProperty("--chapter-progress"); };
+    });
+    return () => media.revert();
   }, []);
   useEffect(() => {
     if (active !== 1 || walletRequested.current) return;
@@ -60,13 +68,13 @@ export function InvestorChapters({ asset, source, assessmentHeadline }: { asset:
     { title: "Know when to act.", detail: "Reviewed events are evaluated against contractual conditions and applicable holdings.", href: "/monitor", action: "Open entitlement monitor" },
     { title: "Trace every finding.", detail: "Issuer documents, exact Solana mints and market observations remain independently inspectable.", href: "/evidence", action: "Open Evidence Center" }
   ];
-  return <section className="cine-chapters" ref={section} aria-label="Investor intelligence journey"><div className="cine-chapters-sticky"><div className="cine-chapter-copy"><p className="cine-eyebrow">THE INVESTOR JOURNEY / 0{active + 1}—05</p><h2>{chapters[active].title}</h2><p>{chapters[active].detail}</p><Link href={chapters[active].href}>{chapters[active].action} ↗</Link><div className="cine-chapter-steps" aria-label="Select investor journey chapter">{chapters.map((chapter, index) => <button type="button" aria-label={`Chapter ${index + 1}: ${chapter.title}`} aria-pressed={active === index} className={active === index ? "is-current" : ""} onClick={() => setActive(index)} key={chapter.title}>{String(index + 1).padStart(2, "0")}</button>)}</div></div><div className={`cine-chapter-scene cine-chapter-scene-${active}`}>
+  return <section className="cine-chapters" ref={section} aria-label="Investor intelligence journey"><div className="cine-chapters-layout"><div className="cine-chapter-copy"><p className="cine-eyebrow">THE INVESTOR JOURNEY / 0{active + 1}—05</p><h2>{chapters[active].title}</h2><p>{chapters[active].detail}</p><Link href={chapters[active].href}>{chapters[active].action} ↗</Link><div className="cine-chapter-steps" aria-label="Select investor journey chapter">{chapters.map((chapter, index) => <button type="button" aria-label={`Chapter ${index + 1}: ${chapter.title}`} aria-pressed={active === index} className={active === index ? "is-current" : ""} onClick={() => setActive(index)} key={chapter.title}>{String(index + 1).padStart(2, "0")}</button>)}</div></div><div className={`cine-chapter-scene cine-chapter-scene-${active}`}>
     <div className="cine-scene-light" aria-hidden="true"/>
     <div className="cine-scene-screen"><div className="cine-scene-screen-top"><span>ASSETRIGHTS / VERIFIED INTELLIGENCE</span><span>0{active + 1} / 05</span></div>
       {active === 0 && <div className="cine-scene-readout"><span>EXACT SOLANA MINT</span><strong>{asset.symbol}</strong><code>{shortMint(asset.mint)}</code><div className="cine-scene-rule"><span>INSTRUMENT</span><b>{asset.instrument}</b></div><div className="cine-scene-rule"><span>DIRECT OWNERSHIP</span><b>No underlying shares</b></div><small>Issuer evidence remains one step away.</small></div>}
       {active === 1 && <div className="cine-scene-readout"><span>PUBLIC EXAMPLE WALLET / LIVE READ</span><strong>Holdings in context.</strong>{walletState === "available" && wallet ? <><small>{wallet.holdings.length} supported exact-mint holdings · checked {new Date(wallet.observedAt).toISOString().slice(0, 16).replace("T", " ")} UTC</small>{wallet.holdings.slice(0, 3).map(holding => <div className="cine-scene-rule" key={holding.mint}><span>{holding.name}</span><b>{holding.balance} tokens</b></div>)}<small>Reference values depend on CoinGecko availability. This is a public example address, not an AssetRights-owned wallet.</small></> : <small>{walletState === "unavailable" ? "Wallet providers unavailable. Open the wallet workspace to retry." : "Checking Solana token accounts…"}</small>}</div>}
       {active === 2 && <div className="cine-scene-readout"><span>ISSUER SOURCE / REVIEW BOUNDARY</span><strong>{source.title}</strong><small>{source.organization} · {source.published ?? "Publication date not stated"}</small><div className="cine-scene-rule"><span>PROCESS</span><b>Detect → preserve version → review clause</b></div><small>An observed page change does not automatically become a holder obligation.</small></div>}
-      {active === 3 && <div className="cine-scene-readout"><span>DETERMINISTIC ENTITLEMENT</span><strong>{assessmentHeadline}</strong><div className="cine-scene-rule"><span>DEADLINE</span><b>No verified deadline</b></div><small>Underlying divestment commentary alone does not open redemption.</small></div>}
+      {active === 3 && <div className="cine-scene-readout"><span>DETERMINISTIC ENTITLEMENT</span><strong>{assessmentHeadline}</strong><div className="cine-scene-rule"><span>DEADLINE</span><b>{assessmentDeadline ?? "No verified deadline"}</b></div><small>Underlying divestment commentary alone does not open redemption.</small></div>}
       {active === 4 && <div className="cine-scene-readout"><span>EVIDENCE TRACE</span><strong>Every finding has a source.</strong><div className="cine-scene-rule"><span>ISSUER</span><b>{source.organization} terms and commentary</b></div><div className="cine-scene-rule"><span>BLOCKCHAIN</span><b>{shortMint(asset.mint)}</b></div><div className="cine-scene-rule"><span>MARKET</span><b>CoinGecko reference context</b></div></div>}
     </div><div className="cine-scene-side" aria-hidden="true"><span>INSTRUMENT</span><strong>{asset.symbol}</strong><i/><span>ISSUER RIGHTS</span><strong>{asset.issuer}</strong><i/><span>ASSESSMENT</span><strong>CONDITIONAL</strong></div></div></div></section>;
 }

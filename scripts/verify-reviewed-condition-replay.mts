@@ -1,0 +1,117 @@
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { createRequire, registerHooks } from "node:module";
+import { PGlite } from "@electric-sql/pglite";
+const { neonConfig } = createRequire(import.meta.url)("@neondatabase/serverless") as typeof import("@neondatabase/serverless");
+
+// A fresh, in-memory database for each run. The adapter rejects every other database host.
+const db = new PGlite();
+const host = "isolated-replay-pooler.neon.tech";
+process.env.DATABASE_URL = `postgresql://replay:replay@${host}/replay?sslmode=require`;
+process.env.REVIEW_ADMIN_TOKEN = "isolated-replay-admin-token-local-only";
+const hook = registerHooks({
+  resolve(specifier, context, next) {
+    return specifier === "server-only"
+      ? next("node:assert/strict", context)
+      : next(specifier, context);
+  }
+});
+type Query = { query: string; params: unknown[] };
+neonConfig.fetchEndpoint = `https://${host}/sql`;
+neonConfig.fetchFunction = async (url, options) => {
+  assert.equal(new URL(String(url)).hostname, host);
+  const input = JSON.parse(String(options?.body)) as Query | { queries: Query[] };
+  async function execute(connection: Pick<PGlite, "query">, query: Query) {
+    const result = await connection.query(query.query, query.params, { rowMode: "array" });
+    return {
+      ...result,
+      rows: (result.rows as unknown[][]).map(row => row.map(cell => {
+        if (cell == null) return null;
+        if (cell instanceof Date) return cell.toISOString();
+        if (Array.isArray(cell)) return `{${cell.map(value => JSON.stringify(String(value))).join(",")}}`;
+        if (typeof cell === "object") return JSON.stringify(cell);
+        return String(cell);
+      }))
+    };
+  }
+  if ("queries" in input) {
+    const results = await db.transaction(async transaction => {
+      const results = [];
+      for (const query of input.queries) results.push(await execute(transaction, query));
+      return results;
+    });
+    return Response.json({ results });
+  }
+  return Response.json(await execute(db, input));
+};
+
+async function replay() {
+  for (const file of readdirSync("db/migrations").filter(file => file.endsWith(".sql")).sort()) {
+    await db.exec(readFileSync(`db/migrations/${file}`, "utf8"));
+  }
+  const { POST } = await import("../src/app/api/internal/review-condition/route");
+  const { currentAssessments } = await import("../src/lib/reviewed-assessments");
+  const { GET: getEvents } = await import("../src/app/api/v1/assets/[mint]/events/route");
+  const { GET: getVersions } = await import("../src/app/api/v1/assets/[mint]/versions/route");
+  const { assets, evidence } = await import("../src/lib/registry");
+  const { currentEventEvidence } = await import("../src/lib/events");
+  const asset = assets.find(item => item.id === "tessera-spacex-tokenized-share")!;
+  const source = evidence.find(item => item.id === "tessera-spacex-dec2")!;
+  const baseline = currentEventEvidence[asset.id];
+  const other = assets.find(item => item.id === "spacex-prestocks-2")!;
+  const previousVersion = "2026-12-12.1";
+  await db.query(`INSERT INTO reviewed_assessment_inputs(asset_id,version,source_clause,event_evidence,evidence_ids,reviewer_note,review_status)
+    VALUES ($1,$2,'§2.2',$3,$4,'Historical replay baseline','reviewed')`, [asset.id, previousVersion, JSON.stringify(baseline), baseline.evidenceIds]);
+  const document = await db.query<{ id: string }>(`INSERT INTO document_versions(source_id,content_sha256,content_text)
+    VALUES ('tessera-blog',repeat('a',64),$1) RETURNING id`, [`Historical replay of ${source.title}: ${source.interpretation}`]);
+  const observation = await db.query<{ id: string }>(`INSERT INTO event_observations(source_id,document_version_id,observation_kind,detail,dedupe_key)
+    VALUES ('tessera-blog',$1,'source_changed','Isolated observation for genuine December 2 issuer commentary','historical-replay') RETURNING id`, [document.rows[0].id]);
+  const viewer = await db.query<{ id: string }>("INSERT INTO viewers DEFAULT VALUES RETURNING id");
+  await db.query("INSERT INTO monitoring_subscriptions(viewer_id,asset_id) VALUES ($1,$2)", [viewer.rows[0].id, asset.id]);
+  const input = {
+    observationId: observation.rows[0].id, assetId: asset.id, version: "2026-12-12.2",
+    sourceEvidenceId: source.id, sourceClause: "Tessera terms §2.2",
+    reviewerNote: "Isolated historical replay of genuine issuer context. The issuer did not confirm the conditions.",
+    eventTitle: `Historical replay: ${source.title}`,
+    eventSummary: source.interpretation, happenedAt: "2026-12-02T12:00:00Z",
+    eventEvidence: { ...baseline, evidenceIds: ["tessera-terms", source.id] }
+  };
+  const submit = (payload = input, authenticated = true) => POST(new Request("http://localhost/api/internal/review-condition", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(authenticated ? { Authorization: `Bearer ${process.env.REVIEW_ADMIN_TOKEN}` } : {}) },
+    body: JSON.stringify(payload)
+  }));
+  assert.equal((await submit(input, false)).status, 401);
+  assert.equal((await submit({ ...input, eventEvidence: { ...input.eventEvidence, divestment: "verified" } })).status, 400);
+  const accepted = await submit();
+  const body = await accepted.json();
+  assert.equal(accepted.status, 200, JSON.stringify(body));
+  assert.equal(body.assessment.state, "conditions_unresolved");
+  assert.equal(body.assessment.deadline, null);
+  assert.equal((await submit()).status, 409);
+  const holdings = await currentAssessments([asset, other]);
+  const after = holdings.get(asset.id)!;
+  assert.equal(holdings.get(other.id)?.version, null);
+  assert.equal(after.version, input.version);
+  assert.equal(after.source, "reviewed_database");
+  assert.equal(after.assessment.deadline, null);
+  const request = new Request(`http://localhost/api/v1/assets/${asset.mint}`);
+  const context = { params: Promise.resolve({ mint: asset.mint }) };
+  const { data: events } = await (await getEvents(request, context)).json();
+  assert.ok(events.some((event: { id: string; conditionEffect: string; evidenceIds: string[] }) =>
+    event.id === body.eventId && event.conditionEffect === "context_only" && event.evidenceIds.includes(source.id)));
+  const { data: assessmentVersions } = await (await getVersions(request, context)).json();
+  assert.equal(assessmentVersions[0].version, input.version);
+  assert.equal(assessmentVersions[0].deadline, null);
+  const versions = await db.query("SELECT version FROM reviewed_assessment_inputs ORDER BY version");
+  assert.deepEqual(versions.rows, [{ version: previousVersion }, { version: input.version }]);
+  const notices = await db.query("SELECT id FROM notifications");
+  assert.equal(notices.rows.length, 0, "A context-only replay must not generate an investor notice");
+  console.log("Isolated historical approval passed: authentication, unsupported positive input rejection, approval, version propagation, evidence link, duplicate prevention, and no notice for unchanged conditions.");
+}
+try {
+  await replay();
+} finally {
+  hook.deregister();
+  await db.close();
+}

@@ -27,7 +27,7 @@ export default async function ComparePage() {
   return <main className="workspace wrap">
     <div className="page-header">
       <div className="kicker">RIGHTSGATE / CROSS-ISSUER</div>
-      <h1>Same reference. Different terms.</h1>
+      <h1>Same underlying asset. Different investor rights.</h1>
       <p>These SpaceX representations differ in instrument structure and holder action. Their token prices are not normalized to equivalent legal claims.</p>
     </div>
     <div className="table-wrap">

@@ -18,7 +18,13 @@ export async function GET(request: Request) {
   if (!authorized(request.headers.get("authorization"))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (!databaseConfigured()) return NextResponse.json({ error: "Monitoring database unavailable" }, { status: 503 });
   const scheduleHeader = request.headers.get("x-vercel-cron-schedule");
-  const source = scheduleHeader === "17 9 * * *" ? "schedule_header" : "manual";
-  try { return NextResponse.json(await runDailyMonitoring({ source, scheduleHeader })); }
+  // Scheduling headers are provenance hints. The bearer token remains the authentication boundary.
+  const source = scheduleHeader === "17 9 * * *" && request.headers.get("user-agent") === "vercel-cron/1.0"
+    ? "schedule_header" : "manual";
+  try {
+    const run = await runDailyMonitoring({ source, scheduleHeader });
+    console.info("AssetRights monitoring completed", { ...run, source });
+    return NextResponse.json(run);
+  }
   catch { return NextResponse.json({ error: "Monitoring run failed" }, { status: 503 }); }
 }

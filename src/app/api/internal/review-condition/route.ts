@@ -61,6 +61,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Pending issuer observation not applicable" }, { status: 409 });
   }
   const assessment = evaluate(asset, input.eventEvidence);
+  const baseline = currentEventEvidence[asset.id] ?? { divestment: "not_verified", proceedsReceived: "not_verified", announcedStart: null, holderEligibility: "unknown" };
   const eventId = `review:${input.observationId}:${asset.id}`;
   const conditionEffect = input.eventEvidence.divestment === "conflicting" || input.eventEvidence.proceedsReceived === "conflicting"
     ? "conflicting" : positive ? "satisfies_condition" : "context_only";
@@ -76,7 +77,15 @@ export async function POST(request: Request) {
       sql`UPDATE document_versions SET review_status='reviewed',reviewed_at=now(),reviewer_note=${input.reviewerNote} WHERE id=${observation.document_version_id}::uuid`,
       sql`INSERT INTO notifications(viewer_id,asset_id,event_id,title)
         SELECT viewer_id,${asset.id},${eventId},${input.eventTitle} FROM monitoring_subscriptions
-        WHERE asset_id=${asset.id} AND unsubscribed_at IS NULL ON CONFLICT (viewer_id,event_id) DO NOTHING`
+        WHERE asset_id=${asset.id} AND unsubscribed_at IS NULL
+        AND (
+          SELECT COALESCE((
+            SELECT event_evidence - ARRAY['evidenceIds', 'termsVersion']
+            FROM reviewed_assessment_inputs WHERE asset_id=${asset.id} AND review_status='reviewed' AND version<>${input.version}
+            ORDER BY reviewed_at DESC, version DESC LIMIT 1
+          ), ${JSON.stringify(baseline)}::jsonb - ARRAY['evidenceIds', 'termsVersion'])
+          IS DISTINCT FROM ${JSON.stringify(input.eventEvidence)}::jsonb - ARRAY['evidenceIds', 'termsVersion']
+        ) ON CONFLICT (viewer_id,event_id) DO NOTHING`
     ], { isolationLevel: "Serializable" });
   } catch {
     return NextResponse.json({ error: "Review conflict or database failure; no finding was published" }, { status: 409 });

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-type ModelProps = { symbol: string; mint: string; mode: "hero" | "decomposition"; progress?: number; active?: number };
+type ModelProps = { symbol: string; mint: string; mode: "hero" | "decomposition"; progress: { current: number }; active: number };
 const layerNames = ["ECONOMIC EXPOSURE", "LEGAL OWNERSHIP", "DISTRIBUTION", "REDEMPTION", "ELIGIBILITY", "EVIDENCE"];
 const materialColors = [0x171d1b, 0x183d2d, 0xd8d0b7, 0x10291f, 0x5b4a2d, 0x141b18];
 
@@ -20,10 +20,11 @@ function roundedPlate(width: number, height: number) {
   return geometry;
 }
 
-function layerTexture(index: number, symbol: string, mint: string) {
+function layerTexture(index: number, symbol: string, mint: string, textureScale: number) {
   const canvas = document.createElement("canvas");
-  canvas.width = 1024; canvas.height = 600;
+  canvas.width = 1024 * textureScale; canvas.height = 600 * textureScale;
   const ctx = canvas.getContext("2d")!;
+  ctx.scale(textureScale, textureScale);
   const ivory = index === 2;
   const surface = ctx.createLinearGradient(0, 0, 1024, 600);
   if (ivory) { surface.addColorStop(0, "#f2ead0"); surface.addColorStop(.48, "#bcb49b"); surface.addColorStop(1, "#e8dfc4"); }
@@ -62,25 +63,23 @@ function layerTexture(index: number, symbol: string, mint: string) {
   return texture;
 }
 
-export function InstrumentModel({ symbol, mint, mode, progress = 0, active = 0 }: ModelProps) {
+export function InstrumentModel({ symbol, mint, mode, progress, active }: ModelProps) {
   const host = useRef<HTMLDivElement>(null);
-  const progressRef = useRef(progress);
+  const redraw = useRef<(() => void) | null>(null);
   const activeRef = useRef(active);
-  progressRef.current = progress;
-  activeRef.current = active;
+
+  useEffect(() => { activeRef.current = active; redraw.current?.(); }, [active]);
   useEffect(() => {
     const element = host.current;
     if (!element) return;
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "default" });
     } catch { return; }
-    renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia("(max-width: 700px)").matches ? 1.4 : 1.8));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.25;
     element.appendChild(renderer.domElement);
-    element.classList.add("model-ready");
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(33, 1, 0.1, 100);
@@ -98,6 +97,8 @@ export function InstrumentModel({ symbol, mint, mode, progress = 0, active = 0 }
     const plates: THREE.Group[] = [];
     const materials: THREE.Material[] = [];
     const textures: THREE.Texture[] = [];
+    const textureScale = element.clientWidth < 540 ? 0.75 : 1;
+    const edgeGeometry = new THREE.EdgesGeometry(geometry, 28);
     for (let i = 0; i < 6; i++) {
       const plate = new THREE.Group();
       const bodyMaterial = new THREE.MeshPhysicalMaterial({
@@ -109,10 +110,10 @@ export function InstrumentModel({ symbol, mint, mode, progress = 0, active = 0 }
       bezelMesh.position.z = .045;
       bezelMesh.scale.z = .14;
       plate.add(bezelMesh); materials.push(bezelMesh.material);
-      const texture = layerTexture(i, symbol, mint); textures.push(texture);
+      const texture = layerTexture(i, symbol, mint, textureScale); textures.push(texture);
       const faceMaterial = new THREE.MeshPhysicalMaterial({ map: texture, metalness: i === 2 ? 0.1 : 0.3, roughness: i === 2 ? 0.7 : 0.42, side: THREE.DoubleSide, transparent: i === 1, opacity: i === 1 ? 0.88 : 1 });
       const face = new THREE.Mesh(plane, faceMaterial); face.position.z = 0.12; plate.add(face);
-      const edge = new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 28), new THREE.LineBasicMaterial({ color: i === 4 ? 0xe3c584 : 0x8f845e, transparent: true, opacity: 0.55 })); plate.add(edge);
+      const edge = new THREE.LineSegments(edgeGeometry, new THREE.LineBasicMaterial({ color: i === 4 ? 0xe3c584 : 0x8f845e, transparent: true, opacity: 0.55 })); plate.add(edge);
       const screwGeometry = new THREE.CylinderGeometry(.048, .048, .018, 12);
       const screwMaterial = new THREE.MeshStandardMaterial({ color: 0xc4b07d, metalness: 1, roughness: .18 });
       for (const x of [-2.34, 2.34]) for (const y of [-1.32, 1.32]) {
@@ -125,26 +126,21 @@ export function InstrumentModel({ symbol, mint, mode, progress = 0, active = 0 }
       plate.position.z = (2.5 - i) * 0.12;
       rig.add(plate); plates.push(plate);
     }
-    const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 5.1), new THREE.ShadowMaterial({ opacity: 0.2 }));
-    shadowPlane.position.set(0, -2.5, -2); shadowPlane.rotation.x = -Math.PI / 2; shadowPlane.receiveShadow = true; scene.add(shadowPlane);
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-    let visible = true, frame = 0, running = false, lastRender = 0;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const observer = new IntersectionObserver(entries => { visible = entries[0]?.isIntersecting ?? false; if (visible && !running) { running = true; draw(); } }, { rootMargin: "180px" });
-    observer.observe(element);
-    const resize = new ResizeObserver(() => {
-      const width = element.clientWidth, height = element.clientHeight;
-      if (!width || !height) return;
-      renderer.setSize(width, height, false); camera.aspect = width / height; camera.updateProjectionMatrix(); renderer.render(scene, camera);
-    });
-    resize.observe(element);
+    let visible = false, frame = 0, width = 0, height = 0, sizedWidth = 0, sizedHeight = 0, resolution = 0;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const draw = () => {
-      if (!visible) { running = false; return; }
-      const t = performance.now() / 1000;
-      if (!reduced && t - lastRender < 1 / 30) { frame = requestAnimationFrame(draw); return; }
-      lastRender = t;
-      const p = mode === "hero" ? 0.32 : reduced ? 0.45 : progressRef.current;
+      frame = 0;
+      if (!visible || document.hidden || !width || !height) return;
+      const nextResolution = Math.min(devicePixelRatio, width < 540 ? 1.15 : 1.5, Math.sqrt(700_000 / (width * height)));
+      if (resolution !== nextResolution || sizedWidth !== width || sizedHeight !== height) {
+        resolution = nextResolution;
+        sizedWidth = width; sizedHeight = height;
+        renderer.setPixelRatio(resolution);
+        renderer.setSize(width, height, false);
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+      }
+      const p = mode === "hero" ? 0.32 : reduced.matches ? 0.45 : progress.current;
       const split = mode === "hero" ? 0.34 : Math.sin(p * Math.PI) * 1.55;
       plates.forEach((plate, i) => {
         const depth = 2.5 - i;
@@ -155,22 +151,51 @@ export function InstrumentModel({ symbol, mint, mode, progress = 0, active = 0 }
         const highlight = mode === "decomposition" && activeRef.current === i ? 1.08 : 1;
         plate.scale.setScalar(highlight);
       });
-      rig.rotation.y = -0.38 + (mode === "hero" && !reduced ? Math.sin(t * 0.18) * 0.075 : p * 0.35);
-      rig.rotation.x = -0.18 + (mode === "hero" && !reduced ? Math.sin(t * 0.25) * 0.035 : p * 0.15);
+      rig.rotation.y = -0.38 + p * 0.35;
+      rig.rotation.x = -0.18 + p * 0.15;
       camera.position.z = mode === "hero" ? 9.2 - p * 1.2 : 12.3 - p * 0.6; camera.lookAt(0, 0, 0);
       renderer.render(scene, camera);
-      if (!reduced) frame = requestAnimationFrame(draw);
-      else running = false;
+      element.classList.add("model-ready");
     };
-    running = true; draw();
+    const queueDraw = () => {
+      if (visible && !document.hidden && !frame) frame = requestAnimationFrame(draw);
+    };
+    const stop = () => { cancelAnimationFrame(frame); frame = 0; };
+    redraw.current = queueDraw;
+    const stage = element.parentElement!;
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) queueDraw(); else stop();
+    });
+    observer.observe(element);
+    const resize = new ResizeObserver(([entry]) => {
+      ({ width, height } = entry.contentRect);
+      if (width && height) queueDraw();
+    });
+    resize.observe(element);
+    const contextLost = (event: Event) => {
+      event.preventDefault();
+      stop();
+      element.classList.remove("model-ready");
+    };
+    stage.addEventListener("instrument-change", queueDraw);
+    document.addEventListener("visibilitychange", queueDraw);
+    reduced.addEventListener("change", queueDraw);
+    renderer.domElement.addEventListener("webglcontextlost", contextLost);
+    renderer.domElement.addEventListener("webglcontextrestored", queueDraw);
     return () => {
-      cancelAnimationFrame(frame); observer.disconnect(); resize.disconnect();
+      stop(); observer.disconnect(); resize.disconnect();
+      redraw.current = null;
+      stage.removeEventListener("instrument-change", queueDraw);
+      document.removeEventListener("visibilitychange", queueDraw);
+      reduced.removeEventListener("change", queueDraw);
+      renderer.domElement.removeEventListener("webglcontextlost", contextLost);
+      renderer.domElement.removeEventListener("webglcontextrestored", queueDraw);
       geometry.dispose(); plane.dispose(); bezel.dispose(); textures.forEach(texture => texture.dispose()); materials.forEach(material => material.dispose());
-      rig.traverse(object => { if (object instanceof THREE.LineSegments) object.geometry.dispose(); });
+      edgeGeometry.dispose();
       plates.forEach(plate => (plate.userData.screwGeometry as THREE.BufferGeometry).dispose());
-      shadowPlane.geometry.dispose(); (shadowPlane.material as THREE.Material).dispose();
       renderer.dispose(); renderer.domElement.remove(); element.classList.remove("model-ready");
     };
-  }, [symbol, mint, mode]);
+  }, [symbol, mint, mode, progress]);
   return <div ref={host} className={`instrument-webgl instrument-webgl-${mode}`} role="img" aria-label={mode === "hero" ? `Layered 3D instrument for ${symbol}` : `Exploded 3D view of the six reviewed layers of ${symbol}`}/>;
 }
