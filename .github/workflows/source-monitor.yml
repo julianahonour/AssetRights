@@ -1,5 +1,7 @@
 name: Scheduled issuer monitoring
 on:
+  schedule:
+    - cron: "0,30 * * * *"
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,7 +17,7 @@ jobs:
         id: proof
         env:
           MONITOR_SECRET: ${{ secrets.CRON_SECRET }}
-          INVOCATION_KIND: manual
+          INVOCATION_KIND: ${{ github.event_name == 'schedule' && 'automatic' || 'manual' }}
           WORKFLOW_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           test -n "$MONITOR_SECRET"
@@ -25,7 +27,7 @@ jobs:
       - name: Invoke AssetRights monitor
         env:
           MONITOR_SECRET: ${{ secrets.CRON_SECRET }}
-          INVOCATION_KIND: manual
+          INVOCATION_KIND: ${{ github.event_name == 'schedule' && 'automatic' || 'manual' }}
           WORKFLOW_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
           INVOCATION_TIME: ${{ steps.proof.outputs.timestamp }}
           INVOCATION_SIGNATURE: ${{ steps.proof.outputs.signature }}

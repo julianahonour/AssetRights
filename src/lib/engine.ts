@@ -62,3 +62,8 @@ export function validatedReferenceValue(rawBalance: string, decimals: number, pr
   const remainder = (valueScaled % 10n ** 18n).toString().padStart(18, "0").replace(/0+$/, "");
   return remainder ? `${units}.${remainder}` : units.toString();
 }
+
+/** Accept only ordinary non-negative decimal values from optional market feeds. */
+export function validMarketDecimal(value: unknown): string | null {
+  return validatedReferenceValue("1", 0, value) !== null ? value as string : null;
+}

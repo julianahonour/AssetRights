@@ -1,6 +1,6 @@
 import "server-only";
 import { assets, byMint } from "./registry";
-import { formatRawBalance, sumUsd, validatedReferenceValue } from "./engine";
+import { formatRawBalance, sumUsd, validatedReferenceValue, validMarketDecimal } from "./engine";
 import { currentAssessments } from "./reviewed-assessments";
 import { parseMintState } from "./solana-mint";
 import { mergeTokenAccountResponses } from "./solana-wallet";
@@ -23,7 +23,7 @@ export async function marketForMint(mint: string) {
   const a = result.data?.attributes;
   const known = byMint(mint);
   if (known && a?.coingecko_coin_id && a.coingecko_coin_id !== known.id) throw new Error("CoinGecko mint identity conflict");
-  return { priceUsd: a?.price_usd ?? null, liquidityUsd: a?.total_reserve_in_usd ?? null, coinId: a?.coingecko_coin_id ?? null, retrievedAt: new Date().toISOString(), source: "CoinGecko onchain token API", classification: "live_request", marketTimestamp: null };
+  return { priceUsd: validMarketDecimal(a?.price_usd), liquidityUsd: validMarketDecimal(a?.total_reserve_in_usd), coinId: a?.coingecko_coin_id ?? null, retrievedAt: new Date().toISOString(), source: "CoinGecko onchain token API", classification: "live_request", marketTimestamp: null };
 }
 
 type CGBalance = { address: string; balance_raw: string; decimals: number; price_usd: string | null; value_usd: string | null; coingecko_coin_id: string | null };

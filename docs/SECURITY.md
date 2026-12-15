@@ -16,14 +16,14 @@ AssetRights is a read-only intelligence service. It does not sign transactions, 
 ## Implemented controls
 
 - `.env.local` and `.vercel/` are ignored. The CoinGecko credential is a sensitive Vercel production variable and is never included in client bundles or responses.
-- CoinGecko and Solana requests have 12-second timeouts. Each monitored issuer request has an eight-second timeout, a 512 KB response limit and redirect rejection.
+- CoinGecko and Solana requests have 12-second timeouts. Invalid CoinGecko decimal quotes are discarded before public display or valuation. Each monitored issuer request has an eight-second timeout, a 512 KB response limit and redirect rejection.
 - The API and pages expose unavailable and unknown states instead of substituting successful data.
 - Standard security headers include content type protection, a referrer policy, frame denial, a permissions policy and a Content Security Policy.
 - Public APIs expose a process-local request guard; wallet responses use `private, no-store`.
 - Source URLs are fixed in code. No API accepts arbitrary URLs for server-side fetching.
 - Anonymous watchlists, opt-in in-app subscriptions and notification records use Neon. The signed, HttpOnly viewer cookie is scoped to this site. Mutation routes require a same-origin request. The Monitor view supports unsubscribe and deletion of viewer data.
 - The exact-mint rights assessment API permits cross-origin GET requests for public, source-linked disclosure data. The wallet endpoint does not opt into cross-origin browser reads.
-- The source-monitoring workflow has read-only repository permission and stores hash metadata. The Vercel source monitor retains normalized text in Neon for version comparison, but public views show only short excerpts and hashes. Detected changes remain pending review. Protected review routes require an independent bearer secret, verify exact asset and registered source applicability, and record reviewer notes. Approved assessment inputs pass through the deterministic engine and are written with event and notification records in a serializable transaction. Public entitlement-bearing assessments fail closed if the current Neon record cannot be read.
+- The source-monitoring workflow has read-only repository permission and signs its invocation provenance. Its manual production run on 15 December matched a persisted Neon run; the 30-minute schedule is configured but has not yet produced independently verified execution evidence. The monitor retains normalized text privately for version comparison. Detected changes remain pending review. Protected review routes require an independent bearer secret, verify exact asset and registered source applicability, and record reviewer notes. Approved assessment inputs pass through the deterministic engine and are written with event and notification records in a serializable transaction. Public entitlement-bearing assessments fail closed if the current Neon record cannot be read.
 - Notification read updates are scoped to the signed viewer cookie and require the same origin. A controlled historical replay verified one private delivery, read persistence and duplicate prevention; it was deleted afterward.
 
 ## Open risks before production maturity

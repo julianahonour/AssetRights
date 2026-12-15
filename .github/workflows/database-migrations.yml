@@ -25,3 +25,7 @@ jobs:
         run: |
           test -n "$DATABASE_URL_UNPOOLED"
           node scripts/migrate-db.mjs
+      - name: Correlate latest signed monitor run with Neon observations
+        env:
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+        run: node scripts/verify-monitor-run.mjs
