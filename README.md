@@ -10,11 +10,17 @@ Two tokens can reference the same company and give their holders very different 
 
 [![Live application](https://img.shields.io/badge/Live_app-AssetRights-245743?style=flat-square)](https://assetrights.vercel.app/) [![Solana mainnet](https://img.shields.io/badge/Solana-Mainnet-7655CA?style=flat-square)](https://explorer.solana.com/address/PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh) [![CI](https://github.com/julianahonour/AssetRights/actions/workflows/ci.yml/badge.svg)](https://github.com/julianahonour/AssetRights/actions/workflows/ci.yml) [![Source monitoring](https://github.com/julianahonour/AssetRights/actions/workflows/source-monitor.yml/badge.svg)](https://github.com/julianahonour/AssetRights/actions/workflows/source-monitor.yml) [![MIT License](https://img.shields.io/badge/License-MIT-lightgrey?style=flat-square)](LICENSE)
 
-[**Launch AssetRights**](https://assetrights.vercel.app/) · [**Explore assets**](https://assetrights.vercel.app/assets) · [**Try RightsGate**](https://assetrights.vercel.app/rightsgate-integration-example.html) · [**Inspect monitoring evidence**](https://assetrights.vercel.app/monitor) · [**Developer documentation**](https://assetrights.vercel.app/developers#embed-rightsgate)
+[**Launch AssetRights**](https://assetrights.vercel.app/) · [**Watch the official demo**](https://youtu.be/7_KYHu_dvFY) · [**Explore assets**](https://assetrights.vercel.app/assets) · [**Try RightsGate**](https://assetrights.vercel.app/rightsgate-integration-example.html) · [**Inspect monitoring evidence**](https://assetrights.vercel.app/monitor) · [**Developer documentation**](https://assetrights.vercel.app/developers#embed-rightsgate)
 
 [![AssetRights desktop product preview](docs/screenshots/restored-desktop-1440.png)](https://assetrights.vercel.app/)
 
 > **Release boundary:** AssetRights is read-only investor intelligence, not a trading, custody, redemption or legal advisory service. Reviewed rights coverage is limited; market values are references, and scheduled checks are not guaranteed real-time deadline alerts.
+
+## Official product demo
+
+[![Watch the official AssetRights demo on YouTube](https://img.youtube.com/vi/7_KYHu_dvFY/hqdefault.jpg)](https://youtu.be/7_KYHu_dvFY)
+
+[**Watch AssetRights and RightsGate in action on YouTube**](https://youtu.be/7_KYHu_dvFY)
 
 ## The problem
 
@@ -37,6 +43,7 @@ A ticker, price chart or blockchain balance cannot answer all the questions an i
 
 | Experience | What to try |
 | --- | --- |
+| [Official demo](https://youtu.be/7_KYHu_dvFY) | Watch the product demonstration. |
 | [Asset Explorer](https://assetrights.vercel.app/assets) | Find a supported instrument, inspect its exact mint and compare SpaceX-linked representations. |
 | [RightsGate](https://assetrights.vercel.app/rightsgate-integration-example.html) | Select a token in the standalone integration example and inspect its disclosure and sources. No wallet or signature required. |
 | [Wallet Intelligence](https://assetrights.vercel.app/wallet) | Use the public wallet example to inspect supported balances, reference values and entitlement status. |
@@ -279,6 +286,6 @@ Premium investor monitoring, API usage plans and institutional RightsGate licens
 
 Built for the **CoinGecko API × Superteam Long Tail Solana Hackathon**.
 
-[Live application](https://assetrights.vercel.app/) · [RightsGate integration](https://assetrights.vercel.app/rightsgate-integration-example.html) · [Evidence and monitoring](https://assetrights.vercel.app/monitor) · [MIT License](LICENSE)
+[Live application](https://assetrights.vercel.app/) · [Official demo](https://youtu.be/7_KYHu_dvFY) · [RightsGate integration](https://assetrights.vercel.app/rightsgate-integration-example.html) · [Evidence and monitoring](https://assetrights.vercel.app/monitor) · [MIT License](LICENSE)
 
 Market data © CoinGecko, subject to its terms. Blockchain observations are from Solana mainnet. Issuer documents remain authoritative for contractual conditions; source organizations do not endorse AssetRights.
